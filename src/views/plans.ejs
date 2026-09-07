@@ -1,0 +1,61 @@
+<%- include("partials/header", { title: "Piani", active: "plans", user }) %>
+
+<section class="page-hero">
+  <div>
+    <span class="eyebrow">Configurazione</span>
+    <h1>Piani</h1>
+    <p>Gestisci i piani Basic, Advanced e Premium e i relativi limiti.</p>
+  </div>
+</section>
+
+<% if (error) { %>
+  <div class="alert error"><%= error %></div>
+<% } %>
+
+<% if (!plans || plans.length === 0) { %>
+  <section class="empty-state">
+    <span class="empty-icon">0</span>
+    <h2>Nessun piano trovato</h2>
+    <p>La collection root <code>plans</code> non contiene documenti leggibili.</p>
+  </section>
+<% } else { %>
+  <section class="table-card" aria-label="Lista piani">
+    <div class="table-header">
+      <div>
+        <span class="eyebrow">Firebase / plans</span>
+        <h2><%= plans.length %> piani</h2>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Piano</th>
+            <th>ID</th>
+            <th>Spazio massimo</th>
+            <th>Upload massimo per file</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% plans.forEach((plan) => { %>
+            <tr>
+              <td><strong><%= plan.label %></strong></td>
+              <td><code><%= plan.id %></code></td>
+              <td><%= formatBytes(plan.maxStorageBytes) %></td>
+              <td><%= formatBytes(plan.maxUploadBytesPerFile) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<% function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`;
+} %>
+
+<%- include("partials/footer") %>

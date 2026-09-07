@@ -1,0 +1,75 @@
+<%# Vista dashboard principale. %>
+<%- include("partials/header", { title: "Dashboard", active: "dashboard", user }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Overview</span>
+      <h1>Dashboard</h1>
+      <p>Benvenuto <%= user.fullName || user.email %>. Da qui controlli releases, aggiornamenti e telemetria dei dispositivi.</p>
+    </div>
+    <a class="button primary" href="/releases/new">
+      <span>Nuova release</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <section class="metric-grid" aria-label="Azioni principali">
+    <article class="metric-card">
+      <span class="metric-label">Distribuzione</span>
+      <strong>Release APK</strong>
+      <p>Carica pacchetti launcher, agent e app con target dedicati.</p>
+      <a class="card-link" href="/releases">Apri releases</a>
+    </article>
+
+    <article class="metric-card">
+      <span class="metric-label">Diagnostica</span>
+      <strong>Log dispositivi</strong>
+      <p>Consulta gli ultimi eventi ricevuti e filtra per device, client o livello.</p>
+      <a class="card-link" href="/logs">Apri logs</a>
+    </article>
+
+    <article class="metric-card">
+      <span class="metric-label">Supporto</span>
+      <strong>Tickets</strong>
+      <p>Esplora i ticket dei clienti partendo dai dati salvati nel backend Node.</p>
+      <a class="card-link" href="/tickets">Apri tickets</a>
+    </article>
+  </section>
+
+  <section class="content-band">
+    <div class="section-heading">
+      <span class="eyebrow">Workflow</span>
+      <h2>Operazioni rapide</h2>
+    </div>
+
+    <div class="action-list">
+      <a href="/releases/new">
+        <span class="action-index">01</span>
+        <span>
+          <strong>Pubblica una nuova release</strong>
+          <small>APK, version code, descrizione e target scope.</small>
+        </span>
+      </a>
+      <a href="/releases">
+        <span class="action-index">02</span>
+        <span>
+          <strong>Verifica le release disponibili</strong>
+          <small>Ordinate per data di creazione e pronte al download.</small>
+        </span>
+      </a>
+      <a href="/logs">
+        <span class="action-index">03</span>
+        <span>
+          <strong>Analizza gli ultimi log</strong>
+          <small>Massimo 200 eventi, con filtri lato server.</small>
+        </span>
+      </a>
+      <a href="/tickets">
+        <span class="action-index">04</span>
+        <span>
+          <strong>Esplora i ticket</strong>
+          <small>Parti dai client e apri i loro ticket salvati nel backend Node.</small>
+        </span>
+      </a>
+    </div>
+  </section>
+<%- include("partials/footer") %>

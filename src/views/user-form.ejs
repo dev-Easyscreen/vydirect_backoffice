@@ -1,0 +1,139 @@
+<%# Vista creazione e modifica utente tecnico. %>
+<%
+  const currentUser = typeof user !== "undefined" ? user : null;
+  const currentMode = typeof formMode !== "undefined" ? formMode : "create";
+  const isCreate = currentMode === "create";
+  const selfEditing = typeof isSelfEdit !== "undefined" ? isSelfEdit : false;
+  const title = typeof pageTitle !== "undefined"
+    ? pageTitle
+    : (isCreate ? "Nuovo utente tecnico" : "Modifica utente tecnico");
+  const backHref = selfEditing || currentUser?.role !== "admin" ? "/dashboard" : "/users";
+%>
+<%- include("partials/header", { title, active: "users", user }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow"><%= isCreate ? "Creazione" : "Profilo" %></span>
+      <h1><%= title %></h1>
+      <p>
+        <%= isCreate
+          ? "Aggiungi un nuovo collaboratore tecnico con accesso separato al backoffice."
+          : "Aggiorna i dati anagrafici e le credenziali del profilo selezionato." %>
+      </p>
+    </div>
+      <a class="button secondary" href="<%= backHref %>">
+        <span><%= backHref === "/users" ? "Torna agli utenti" : "Torna alla dashboard" %></span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+  </section>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <form action="<%= formAction %>" method="POST" class="form-panel">
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Anagrafica</span>
+        <h2>Dati profilo</h2>
+      </div>
+
+      <div class="field-grid">
+        <label>
+          <span>Nome</span>
+          <input type="text" name="firstName" value="<%= formData.firstName || '' %>" placeholder="Mario" required />
+        </label>
+
+        <label>
+          <span>Cognome</span>
+          <input type="text" name="lastName" value="<%= formData.lastName || '' %>" placeholder="Rossi" required />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" value="<%= formData.email || '' %>" placeholder="mario@azienda.it" required />
+        </label>
+
+        <label>
+          <span>Numero di telefono (opzionale)</span>
+          <input type="tel" name="phoneNumber" value="<%= formData.phoneNumber || '' %>" placeholder="+39 333 0000000" />
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Permessi</span>
+        <h2>Ruolo e accesso</h2>
+      </div>
+
+      <div class="field-grid">
+        <% if (canEditRole) { %>
+          <label>
+            <span>Ruolo</span>
+            <select name="role" required>
+              <option value="operator" <%= formData.role === 'operator' ? 'selected' : '' %>>Tecnico</option>
+              <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Amministratore</option>
+            </select>
+          </label>
+        <% } else { %>
+          <label class="readonly-field">
+            <span>Ruolo</span>
+            <div class="read-only-box">
+              <strong><%= formData.role === 'admin' ? 'Amministratore' : 'Tecnico' %></strong>
+              <small>Il ruolo si può cambiare solo dal profilo principale.</small>
+            </div>
+          </label>
+        <% } %>
+
+        <% if (canEditStatus) { %>
+          <div class="switch-field">
+            <span>Stato account</span>
+            <label class="switch-row" for="isActive">
+              <input id="isActive" type="checkbox" name="isActive" <%= formData.isActive ? 'checked' : '' %> />
+              <span>Utente attivo</span>
+            </label>
+          </div>
+        <% } else { %>
+          <label class="readonly-field">
+            <span>Stato account</span>
+            <div class="read-only-box">
+              <strong><%= formData.isActive ? 'Attivo' : 'Disattivato' %></strong>
+              <small>Lo stato resta gestito dal profilo principale.</small>
+            </div>
+          </label>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Credenziali</span>
+        <h2>Password</h2>
+      </div>
+
+      <label>
+        <span><%= isCreate ? 'Password temporanea' : 'Nuova password' %></span>
+        <input
+          type="password"
+          name="password"
+          <%= isCreate ? 'required' : '' %>
+          placeholder="<%= isCreate ? 'Almeno 8 caratteri' : 'Lascia vuoto per mantenere quella attuale' %>"
+        />
+      </label>
+
+      <p class="form-help">
+        <%= isCreate
+          ? "La password serve al collaboratore per accedere al pannello."
+          : "Compila il campo solo se vuoi sostituire la password attuale." %>
+      </p>
+    </div>
+
+    <div class="form-actions">
+      <a class="button secondary" href="<%= backHref %>">Annulla</a>
+      <button class="button primary" type="submit">
+        <span><%= submitLabel %></span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </form>
+<%- include("partials/footer") %>

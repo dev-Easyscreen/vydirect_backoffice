@@ -1,0 +1,67 @@
+<%- include("partials/header", { title: "Clienti", active: "clients", user }) %>
+
+<section class="page-hero">
+  <div>
+    <span class="eyebrow">Anagrafica</span>
+    <h1>Clienti</h1>
+    <p>Clienti, dispositivi associati, piano attivo e informazioni operative.</p>
+  </div>
+</section>
+
+<% if (error) { %>
+  <div class="alert error"><%= error %></div>
+<% } %>
+
+<% if (!clients || clients.length === 0) { %>
+  <section class="empty-state">
+    <span class="empty-icon">0</span>
+    <h2>Nessun cliente trovato</h2>
+    <p>La collection Firebase <code>clients</code> non contiene documenti leggibili.</p>
+  </section>
+<% } else { %>
+  <section class="table-card" aria-label="Lista clienti">
+    <div class="table-header">
+      <div>
+        <span class="eyebrow">Firebase</span>
+        <h2><%= clients.length %> clienti</h2>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Azienda</th>
+            <th>Partita IVA</th>
+            <th>Località</th>
+            <th>Piano</th>
+            <th>Spazio utilizzato</th>
+            <th>Stato</th>
+            <th>Dettaglio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% clients.forEach((client) => { %>
+            <tr>
+              <td><strong><a class="text-link" href="/clients/<%= encodeURIComponent(client.id) %>"><%= client.name %></a></strong><small><%= client.id %></small></td>
+              <td><%= client.vatNumber || '-' %></td>
+              <td><%= [client.city, client.province].filter(Boolean).join(', ') || '-' %></td>
+              <td><span class="pill"><%= client.planId || '-' %></span></td>
+              <td><%= formatBytes(client.storageUsedBytes) %></td>
+              <td><span class="pill <%= client.active ? 'pill-success' : 'pill-muted' %>"><%= client.active ? 'Attivo' : 'Disattivo' %></span></td>
+              <td><a class="table-action" href="/clients/<%= encodeURIComponent(client.id) %>">Apri</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<% function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`;
+} %>
+
+<%- include("partials/footer") %>

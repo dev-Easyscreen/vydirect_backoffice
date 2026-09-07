@@ -1,0 +1,112 @@
+<%# Vista elenco ticket Node. %>
+<%- include("partials/header", { title: "Tickets", active: "tickets", user }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Supporto</span>
+      <h1>Tickets</h1>
+      <p>Il backoffice legge i ticket direttamente dal backend Node e li espone anche via API per Vercel.</p>
+    </div>
+    <a class="button primary" href="/tickets/new">
+      <span>Nuovo ticket</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <form method="GET" action="/tickets" class="filter-bar">
+    <label>
+      <span>Client ID</span>
+      <input type="text" name="clientId" value="<%= filters.clientId || '' %>" placeholder="client_123" />
+    </label>
+
+    <label>
+      <span>Stato</span>
+      <select name="status">
+        <option value="">Tutti</option>
+        <option value="open" <%= filters.status === 'open' ? 'selected' : '' %>>Aperti</option>
+        <option value="closed" <%= filters.status === 'closed' ? 'selected' : '' %>>Chiusi</option>
+      </select>
+    </label>
+
+    <label>
+      <span>Categoria</span>
+      <select name="category">
+        <option value="">Tutte</option>
+        <option value="tecnico" <%= filters.category === 'tecnico' ? 'selected' : '' %>>Tecnico</option>
+        <option value="contenuti" <%= filters.category === 'contenuti' ? 'selected' : '' %>>Contenuti</option>
+        <option value="fatturazione" <%= filters.category === 'fatturazione' ? 'selected' : '' %>>Fatturazione</option>
+        <option value="altro" <%= filters.category === 'altro' ? 'selected' : '' %>>Altro</option>
+      </select>
+    </label>
+
+    <button class="button primary" type="submit">
+      <span>Filtra</span>
+      <span aria-hidden="true">&rarr;</span>
+    </button>
+  </form>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <% if (!tickets || tickets.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">?</span>
+      <h2>Nessun ticket disponibile</h2>
+      <p>Quando il frontend Vercel o il backoffice creeranno ticket, li vedrai qui subito dal backend Node.</p>
+      <a class="button secondary" href="/tickets/new">Crea ticket</a>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista ticket">
+      <div class="table-header">
+        <div>
+          <span class="eyebrow">Risultati</span>
+          <h2><%= tickets.length %> ticket</h2>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table tickets-table">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Stato</th>
+              <th>Categoria</th>
+              <th>Client</th>
+              <th>Autore</th>
+              <th>Creato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% tickets.forEach((ticket) => { %>
+              <tr>
+                <td>
+                  <strong><%= ticket.title %></strong>
+                  <small><%= ticket.description %></small>
+                </td>
+                <td>
+                  <span class="pill <%= ticket.statusPillClass %>">
+                    <%= ticket.statusLabel %>
+                  </span>
+                </td>
+                <td><span class="pill"><%= ticket.categoryLabel %></span></td>
+                <td>
+                  <strong><%= ticket.client_id %></strong>
+                  <small><a class="text-link" href="/tickets/clients/<%= ticket.client_id %>">Apri client</a></small>
+                </td>
+                <td>
+                  <strong><%= ticket.created_by_name %></strong>
+                  <small><%= ticket.created_by_email %></small>
+                </td>
+                <td><%= ticket.createdAtLabel %></td>
+                <td>
+                  <a class="table-action" href="/tickets/clients/<%= ticket.client_id %>/<%= ticket.id %>">Apri</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

@@ -1,0 +1,84 @@
+<%# Vista creazione ticket Node. %>
+<%- include("partials/header", { title: pageTitle || "Nuovo ticket", active: "tickets", user }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Supporto</span>
+      <h1><%= pageTitle || "Nuovo ticket" %></h1>
+      <p>Crea un ticket con la stessa struttura che il frontend Vercel potrà inviare al backend.</p>
+    </div>
+    <a class="button secondary" href="/tickets">
+      <span>Torna ai ticket</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <form action="<%= formAction %>" method="POST" class="form-panel">
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Ticket</span>
+        <h2>Dati principali</h2>
+      </div>
+
+      <div class="field-grid">
+        <label class="span-2">
+          <span>Titolo</span>
+          <input type="text" name="title" maxlength="120" value="<%= formData.title || '' %>" placeholder="Problema tecnico" required />
+        </label>
+
+        <label>
+          <span>Client ID</span>
+          <input type="text" name="clientId" value="<%= formData.clientId || '' %>" placeholder="client_123" required />
+        </label>
+
+        <label>
+          <span>Categoria</span>
+          <select name="category" required>
+            <option value="tecnico" <%= formData.category === 'tecnico' ? 'selected' : '' %>>Tecnico</option>
+            <option value="contenuti" <%= formData.category === 'contenuti' ? 'selected' : '' %>>Contenuti</option>
+            <option value="fatturazione" <%= formData.category === 'fatturazione' ? 'selected' : '' %>>Fatturazione</option>
+            <option value="altro" <%= formData.category === 'altro' ? 'selected' : '' %>>Altro</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span>Descrizione</span>
+        <textarea name="description" rows="8" maxlength="2000" placeholder="Descrivi il problema in modo dettagliato" required><%= formData.description || '' %></textarea>
+      </label>
+    </div>
+
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Autore</span>
+        <h2>Compilazione automatica</h2>
+      </div>
+
+      <div class="ticket-meta-grid">
+        <div>
+          <span>Nome</span>
+          <strong><%= user.fullName || user.email %></strong>
+        </div>
+        <div>
+          <span>Email</span>
+          <strong><%= user.email %></strong>
+        </div>
+        <div>
+          <span>Ruolo</span>
+          <strong><%= user.role === 'admin' ? 'Amministratore' : 'Tecnico' %></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="button secondary" href="/tickets">Annulla</a>
+      <button class="button primary" type="submit">
+        <span><%= submitLabel || "Crea ticket" %></span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </form>
+<%- include("partials/footer") %>

@@ -1,0 +1,113 @@
+<%# Vista upload nuova release APK. %>
+<%- include("partials/header", { title: "Nuova release", active: "releases", user }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Upload</span>
+      <h1>Carica nuova release</h1>
+      <p>Definisci pacchetto, versione e target prima di pubblicare l'APK.</p>
+    </div>
+    <a class="button secondary" href="/releases">Torna alle release</a>
+  </section>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <form action="/releases/new" method="POST" enctype="multipart/form-data" class="form-panel">
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Pacchetto</span>
+        <h2>Dettagli release</h2>
+      </div>
+
+      <div class="field-grid">
+        <label>
+          <span>Tipo pacchetto</span>
+          <select name="packageType" required>
+            <option value="">Seleziona</option>
+            <option value="launcher" <%= formData.packageType === 'launcher' ? 'selected' : '' %>>Launcher</option>
+            <option value="agent" <%= formData.packageType === 'agent' ? 'selected' : '' %>>Agent</option>
+            <option value="app" <%= formData.packageType === 'app' ? 'selected' : '' %>>App</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Nome release</span>
+          <input type="text" name="releaseName" value="<%= formData.releaseName || '' %>" placeholder="EasyScreen 1.0.0" required />
+        </label>
+
+        <label>
+          <span>Version code</span>
+          <input type="number" name="versionCode" value="<%= formData.versionCode || '' %>" placeholder="100" required />
+        </label>
+
+        <label>
+          <span>Version name</span>
+          <input type="text" name="versionName" value="<%= formData.versionName || '' %>" placeholder="1.0.0" required />
+        </label>
+      </div>
+
+      <label>
+        <span>Description</span>
+        <textarea name="description" rows="4" placeholder="Breve descrizione dei miglioramenti"><%= formData.description || '' %></textarea>
+      </label>
+    </div>
+
+    <div class="form-section">
+      <div class="section-heading">
+        <span class="eyebrow">Target</span>
+        <h2>Distribuzione</h2>
+      </div>
+
+      <div class="field-grid">
+        <label>
+          <span>Target scope</span>
+          <select name="targetScope" id="targetScope" required>
+            <option value="">Seleziona</option>
+            <option value="global" <%= formData.targetScope === 'global' ? 'selected' : '' %>>Global</option>
+            <option value="client" <%= formData.targetScope === 'client' ? 'selected' : '' %>>Client</option>
+            <option value="device" <%= formData.targetScope === 'device' ? 'selected' : '' %>>Device</option>
+          </select>
+        </label>
+
+        <label id="clientField" class="conditional-field">
+          <span>Target client ID</span>
+          <input type="text" name="targetClientId" value="<%= formData.targetClientId || '' %>" placeholder="client-001" />
+        </label>
+
+        <label id="deviceField" class="conditional-field">
+          <span>Target device ID</span>
+          <input type="text" name="targetDeviceId" value="<%= formData.targetDeviceId || '' %>" placeholder="device-001" />
+        </label>
+      </div>
+
+      <label class="file-field">
+        <span>APK file</span>
+        <input type="file" name="apkFile" accept=".apk" required />
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <a class="button secondary" href="/releases">Annulla</a>
+      <button class="button primary" type="submit">
+        <span>Carica release</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </form>
+
+  <script>
+    const targetScope = document.getElementById("targetScope");
+    const clientField = document.getElementById("clientField");
+    const deviceField = document.getElementById("deviceField");
+
+    function toggleScopeFields() {
+      const value = targetScope.value;
+      clientField.hidden = value !== "client";
+      deviceField.hidden = value !== "device";
+    }
+
+    targetScope.addEventListener("change", toggleScopeFields);
+    toggleScopeFields();
+  </script>
+<%- include("partials/footer") %>

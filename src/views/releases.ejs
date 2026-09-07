@@ -1,0 +1,76 @@
+<%# Vista elenco release. %>
+<%- include("partials/header", { title: "Releases", active: "releases", user }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Distribuzione</span>
+      <h1>Releases APK</h1>
+      <p>Archivio dei pacchetti caricati, con scope e versioni sempre leggibili.</p>
+    </div>
+    <a class="button primary" href="/releases/new">
+      <span>Nuova release</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <% if (!releases || releases.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">+</span>
+      <h2>Nessuna release disponibile</h2>
+      <p>Carica il primo APK per iniziare a distribuire aggiornamenti ai dispositivi.</p>
+      <a class="button secondary" href="/releases/new">Carica release</a>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista releases APK">
+      <div class="table-header">
+        <div>
+          <span class="eyebrow">Totale</span>
+          <h2><%= releases.length %> release</h2>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nome release</th>
+              <th>Tipo</th>
+              <th>Version code</th>
+              <th>Version name</th>
+              <th>Scope</th>
+              <th>Data</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% releases.forEach(release => { %>
+              <tr>
+                <td>
+                  <strong><%= release.release_name %></strong>
+                  <small><%= release.file_name %></small>
+                </td>
+                <td><span class="pill"><%= release.package_type %></span></td>
+                <td><%= release.version_code %></td>
+                <td><%= release.version_name %></td>
+                <td>
+                  <span class="scope">
+                    <%= release.target_scope %>
+                    <% if (release.target_scope === 'client' && release.target_client_id) { %>
+                      <small><%= release.target_client_id %></small>
+                    <% } %>
+                    <% if (release.target_scope === 'device' && release.target_device_id) { %>
+                      <small><%= release.target_device_id %></small>
+                    <% } %>
+                  </span>
+                </td>
+                <td><%= release.created_at %></td>
+                <td>
+                  <a class="table-action" href="/api/releases/<%= release.id %>/download">Scarica</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

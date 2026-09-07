@@ -1,0 +1,57 @@
+<%- include("partials/header", { title: client ? client.name : "Cliente", active: "clients", user }) %>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+<% if (client) { %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Azienda cliente</span>
+      <h1><%= client.name %></h1>
+      <p><code><%= client.id %></code></p>
+    </div>
+    <div class="form-actions">
+      <a class="button secondary" href="/clients">Torna ai clienti</a>
+      <% if (user && user.role === 'admin') { %><a class="button primary" href="/clients/<%= encodeURIComponent(client.id) %>/edit">Modifica cliente</a><% } %>
+    </div>
+  </section>
+
+  <section class="detail-grid">
+    <article class="metric-card"><span class="metric-label">Stato</span><strong><%= client.active ? "Attivo" : "Disabilitato" %></strong><p>Stato operativo dell’azienda.</p></article>
+    <article class="metric-card"><span class="metric-label">Piano</span><strong><%= client.billing.planId || "-" %></strong><p>Spazio utilizzato: <%= formatBytes(client.billing.storageUsedBytes || 0) %>.</p></article>
+    <article class="metric-card"><span class="metric-label">Dispositivi</span><strong><%= client.devices.length %></strong><p>Device associati a questo cliente.</p></article>
+  </section>
+
+  <section class="content-band client-detail-sections">
+    <div class="section-heading"><span class="eyebrow">Anagrafica</span><h2>Informazioni azienda</h2></div>
+    <dl class="detail-list">
+      <dt>Partita IVA</dt><dd><%= client.vatNumber || "-" %></dd>
+      <dt>Indirizzo</dt><dd><%= [client.address.via, client.address.cap, client.address.citta, client.address.provincia, client.address.Regione].filter(Boolean).join(", ") || "-" %></dd>
+      <dt>Telefono</dt><dd><%= [client.phone.prefisso, client.phone.numero].filter(Boolean).join(" ") || "-" %></dd>
+      <dt>Owner ID</dt><dd><%= client.ownerId || "-" %></dd>
+      <dt>Ultimo aggiornamento</dt><dd><%= client.updatedAt || "-" %></dd>
+    </dl>
+  </section>
+
+  <section class="table-card" aria-label="Dispositivi del cliente">
+    <div class="table-header"><div><span class="eyebrow">Devices</span><h2>Dispositivi associati</h2></div></div>
+    <% if (!client.devices.length) { %>
+      <div class="empty-state"><h2>Nessun device</h2><p>Non risultano dispositivi associati a questo cliente.</p></div>
+    <% } else { %>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Device</th><th>Stato</th><th>Ultimo contatto</th><th>Hardware</th><th>Playlist</th></tr></thead>
+        <tbody><% client.devices.forEach((device) => { %>
+          <tr>
+            <td><strong><%= device.name %></strong><small><%= device.id %></small></td>
+            <td><span class="pill <%= device.status === 'online' ? 'pill-success' : 'pill-muted' %>"><%= device.status %></span></td>
+            <td><%= device.lastSeen || "-" %></td>
+            <td><%= [device.hardware.manufacturer, device.hardware.model, device.hardware.android].filter(Boolean).join(" / ") || "-" %></td>
+            <td><%= device.currentPlaylistName || device.currentPlaylistId || "-" %></td>
+          </tr>
+        <% }) %></tbody>
+      </table></div>
+    <% } %>
+  </section>
+<% } %>
+
+<% function formatBytes(bytes) { if (!bytes) return '0 B'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1); return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`; } %>
+<%- include("partials/footer") %>

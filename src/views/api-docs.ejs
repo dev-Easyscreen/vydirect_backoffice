@@ -1,0 +1,68 @@
+<%- include("partials/header", { title: "API", active: "api-docs", user }) %>
+
+<section class="page-hero">
+  <div>
+    <span class="eyebrow">Integrazione</span>
+    <h1>API del sistema</h1>
+    <p>Endpoint utilizzati da Vydirect e dai dispositivi per ticket e log.</p>
+  </div>
+</section>
+
+<section class="content-band api-docs-page">
+  <div class="api-security-note">
+    <strong>Autenticazione obbligatoria</strong>
+    <p>Tutte le API richiedono il token configurato in <code>API_TOKEN</code>. Il token reale non viene mostrato in questa pagina.</p>
+    <pre><code>Authorization: Bearer &lt;API_TOKEN&gt;</code></pre>
+    <p>In alternativa è possibile usare:</p>
+    <pre><code>X-API-Token: &lt;API_TOKEN&gt;</code></pre>
+  </div>
+
+  <div class="api-section">
+    <span class="eyebrow">Logs dispositivi</span>
+    <h2>Ricezione e consultazione errori</h2>
+
+    <article class="api-card">
+      <div class="api-card-title"><span class="method post">POST</span><code>/api/logs/ingest</code></div>
+      <p>Invia un batch di log da un device. Massimo 50 log per richiesta.</p>
+      <pre><code>{
+  "clientId": "client_123",
+  "deviceId": "device_456",
+  "logs": [
+    {
+      "id": "crash-2026-001",
+      "level": "CRITICAL",
+      "tag": "Player",
+      "event": "app_crash",
+      "message": "Applicazione terminata inaspettatamente",
+      "meta": { "exitCode": 1 },
+      "ts": "2026-09-07T14:01:12.000Z"
+    }
+  ]
+}</code></pre>
+    </article>
+
+    <article class="api-card">
+      <div class="api-card-title"><span class="method get">GET</span><code>/api/logs</code></div>
+      <p>Lista filtrabile per device, cliente e livello.</p>
+      <pre><code><%= apiBaseUrl %>/api/logs?clientId=client_123&amp;deviceId=device_456&amp;level=ERROR</code></pre>
+    </article>
+
+    <article class="api-card">
+      <div class="api-card-title"><span class="method get">GET</span><code>/api/logs/errors/latest</code></div>
+      <p>Restituisce gli ultimi 50 log con livello <code>ERROR</code> o <code>CRITICAL</code>.</p>
+    </article>
+  </div>
+
+  <div class="api-section">
+    <span class="eyebrow">Tickets</span>
+    <h2>Gestione ticket cliente</h2>
+
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/tickets/clients</code></div><p>Elenca i clienti che hanno ticket.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/tickets</code></div><p>Lista ticket. Filtri opzionali: <code>clientId</code>, <code>status</code>, <code>category</code>.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/tickets/:id</code></div><p>Dettaglio di un ticket.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method post">POST</span><code>/api/tickets</code></div><p>Crea un ticket con <code>clientId</code>, <code>title</code>, <code>description</code>, <code>category</code> e dati dell’autore.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method post">POST</span><code>/api/tickets/:id/status</code></div><p>Aggiorna lo stato del ticket con <code>{ "status": "closed" }</code> oppure <code>{ "status": "open" }</code>.</p></article>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

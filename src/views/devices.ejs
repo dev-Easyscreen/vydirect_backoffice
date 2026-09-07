@@ -1,0 +1,48 @@
+<%# Vista elenco dispositivi. %>
+<%
+  const deviceList = typeof devices !== "undefined" ? devices : [];
+%>
+<%- include("partials/header", { title: "Dispositivi", active: "devices", user: typeof user !== "undefined" ? user : null }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Inventory</span>
+      <h1>Dispositivi</h1>
+      <p>Elenco operativo dei player registrati nel backoffice.</p>
+    </div>
+  </section>
+
+  <% if (!deviceList || deviceList.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">0</span>
+      <h2>Nessun dispositivo disponibile</h2>
+      <p>Quando sara' attiva la registrazione device, la lista comparira' qui.</p>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista dispositivi">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Device ID</th>
+              <th>Client</th>
+              <th>Stato</th>
+              <th>Ultimo contatto</th>
+              <th>Dettaglio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% deviceList.forEach(device => { %>
+              <tr>
+                <td><strong><%= device.device_id || device.id %></strong></td>
+                <td><%= device.client_id || '-' %></td>
+                <td><span class="pill"><%= device.status || 'unknown' %></span></td>
+                <td><%= device.last_seen_at || '-' %></td>
+                <td><a class="table-action" href="/devices/<%= device.id || device.device_id %>">Apri</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

@@ -1,0 +1,40 @@
+<%# Vista dettaglio dispositivo. %>
+<%
+  const currentDevice = typeof device !== "undefined" ? device : null;
+%>
+<%- include("partials/header", { title: "Dettaglio dispositivo", active: "devices", user: typeof user !== "undefined" ? user : null }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Device detail</span>
+      <h1><%= currentDevice ? (currentDevice.device_id || currentDevice.id) : "Dispositivo" %></h1>
+      <p>Stato, associazione client e informazioni operative del player.</p>
+    </div>
+    <a class="button secondary" href="/devices">Torna ai dispositivi</a>
+  </section>
+
+  <% if (!currentDevice) { %>
+    <section class="empty-state">
+      <span class="empty-icon">!</span>
+      <h2>Dettaglio non disponibile</h2>
+      <p>Il dispositivo richiesto non e' stato trovato o la route non ha passato dati alla vista.</p>
+    </section>
+  <% } else { %>
+    <section class="detail-grid">
+      <article class="metric-card">
+        <span class="metric-label">Client</span>
+        <strong><%= currentDevice.client_id || '-' %></strong>
+        <p>Associazione del dispositivo.</p>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Stato</span>
+        <strong><%= currentDevice.status || 'unknown' %></strong>
+        <p>Stato operativo corrente.</p>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">Ultimo contatto</span>
+        <strong><%= currentDevice.last_seen_at || '-' %></strong>
+        <p>Ultima sincronizzazione ricevuta.</p>
+      </article>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

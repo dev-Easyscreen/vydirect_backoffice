@@ -1,0 +1,99 @@
+<%# Vista dettaglio ticket Node. %>
+<%- include("partials/header", { title: ticket ? ticket.title : "Ticket", active: "tickets", user }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Dettaglio</span>
+      <h1><%= ticket ? ticket.title : "Ticket" %></h1>
+      <% if (ticket) { %>
+        <p><%= ticket.description %></p>
+      <% } else { %>
+        <p>Ticket non disponibile.</p>
+      <% } %>
+    </div>
+    <a class="button secondary" href="/tickets/clients/<%= clientId %>">
+      <span>Torna al client</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <% if (!ticket) { %>
+    <section class="empty-state">
+      <span class="empty-icon">!</span>
+      <h2>Ticket non trovato</h2>
+      <p>Il documento richiesto non esiste nel backend Node.</p>
+    </section>
+  <% } else { %>
+    <section class="detail-grid ticket-detail-grid">
+      <article class="metric-card">
+        <span class="metric-label">Stato</span>
+        <strong><%= ticket.statusLabel %></strong>
+        <p>Lo stato viene aggiornato solo dal backend.</p>
+      </article>
+
+      <article class="metric-card">
+        <span class="metric-label">Categoria</span>
+        <strong><%= ticket.categoryLabel %></strong>
+        <p>Categoria del ticket.</p>
+      </article>
+
+      <article class="metric-card">
+        <span class="metric-label">Client</span>
+        <strong><%= ticket.client_id %></strong>
+        <p>Client associato al ticket.</p>
+      </article>
+    </section>
+
+    <section class="content-band ticket-meta-band">
+      <div class="section-heading">
+        <span class="eyebrow">Metadati</span>
+        <h2>Info ticket</h2>
+      </div>
+
+      <div class="ticket-meta-grid">
+        <div>
+          <span>Autore</span>
+          <strong><%= ticket.created_by_name %></strong>
+          <small><%= ticket.created_by_email %></small>
+        </div>
+        <div>
+          <span>Creato</span>
+          <strong><%= ticket.createdAtLabel %></strong>
+        </div>
+        <div>
+          <span>Aggiornato</span>
+          <strong><%= ticket.updatedAtLabel %></strong>
+        </div>
+        <div>
+          <span>Ticket ID</span>
+          <strong><%= ticket.id %></strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-band">
+      <div class="section-heading">
+        <span class="eyebrow">Stato</span>
+        <h2>Modifica stato</h2>
+      </div>
+
+      <form class="ticket-status-form" method="POST" action="/tickets/<%= ticket.id %>/status">
+        <input type="hidden" name="status" value="<%= ticket.status === 'open' ? 'closed' : 'open' %>" />
+        <% if (ticket.status === 'open') { %>
+          <button class="button primary" type="submit">
+            <span>Chiudi ticket</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        <% } else { %>
+          <button class="button secondary" type="submit">
+            <span>Riapri ticket</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        <% } %>
+      </form>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

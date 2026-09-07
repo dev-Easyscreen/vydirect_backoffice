@@ -1,0 +1,94 @@
+<%# Vista ticket filtrati per client. %>
+<%- include("partials/header", { title: client.displayName || client.clientId, active: "tickets", user }) %>
+  <section class="page-hero compact">
+    <div>
+      <span class="eyebrow">Client</span>
+      <h1><%= client.displayName || client.clientId %></h1>
+      <p>Qui vedi i ticket del client senza passare da Firestore: il dato arriva dal backend Node.</p>
+    </div>
+    <a class="button secondary" href="/tickets">
+      <span>Torna ai tickets</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+
+  <section class="detail-grid ticket-detail-grid">
+    <article class="metric-card">
+      <span class="metric-label">Ticket</span>
+      <strong><%= client.ticketCount %></strong>
+      <p>Totale ticket trovati per questo client.</p>
+    </article>
+
+    <article class="metric-card">
+      <span class="metric-label">Aperti</span>
+      <strong><%= client.openCount %></strong>
+      <p>Ticket ancora aperti.</p>
+    </article>
+
+    <article class="metric-card">
+      <span class="metric-label">Chiusi</span>
+      <strong><%= client.closedCount %></strong>
+      <p>Ticket gia' chiusi.</p>
+    </article>
+  </section>
+
+  <% if (!client.tickets || client.tickets.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">0</span>
+      <h2>Nessun ticket per questo client</h2>
+      <p>Al momento questo client non ha ticket registrati nel backend.</p>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista ticket del client">
+      <div class="table-header">
+        <div>
+          <span class="eyebrow">Tickets</span>
+          <h2><%= client.tickets.length %> ticket</h2>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table tickets-table">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Stato</th>
+              <th>Categoria</th>
+              <th>Autore</th>
+              <th>Aggiornato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% client.tickets.forEach((ticket) => { %>
+              <tr>
+                <td>
+                  <strong><%= ticket.title %></strong>
+                  <small><%= ticket.description %></small>
+                </td>
+                <td>
+                  <span class="pill <%= ticket.statusPillClass %>">
+                    <%= ticket.statusLabel %>
+                  </span>
+                </td>
+                <td><span class="pill"><%= ticket.categoryLabel %></span></td>
+                <td>
+                  <strong><%= ticket.created_by_name %></strong>
+                  <small><%= ticket.created_by_email %></small>
+                </td>
+                <td><%= ticket.updatedAtLabel %></td>
+                <td>
+                  <a class="table-action" href="/tickets/clients/<%= client.clientId %>/<%= ticket.id %>">Apri</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

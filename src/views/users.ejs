@@ -1,0 +1,82 @@
+<%# Vista elenco utenti tecnici. %>
+<% const currentUser = typeof user !== "undefined" ? user : null; %>
+<%- include("partials/header", { title: "Utenti tecnici", active: "users", user }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Collaboratori</span>
+      <h1>Utenti tecnici</h1>
+      <p>Qui gestisci i profili che operano sul backoffice: nome, ruolo, email e contatto telefonico.</p>
+    </div>
+    <a class="button primary" href="/users/new">
+      <span>Nuovo utente</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <% if (!users || users.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">+</span>
+      <h2>Nessun utente disponibile</h2>
+      <p>Crea il primo profilo tecnico per dare accesso ai collaboratori del pannello.</p>
+      <a class="button secondary" href="/users/new">Crea utente</a>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista utenti tecnici">
+      <div class="table-header">
+        <div>
+          <span class="eyebrow">Profili</span>
+          <h2><%= users.length %> utenti</h2>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table users-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Ruolo</th>
+              <th>Email</th>
+              <th>Telefono</th>
+              <th>Stato</th>
+              <th>Creato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach((collaborator) => { %>
+              <tr>
+                <td>
+                  <strong><%= collaborator.fullName %></strong>
+                  <small><%= collaborator.first_name %> <%= collaborator.last_name %></small>
+                </td>
+                <td><span class="pill"><%= collaborator.roleLabel %></span></td>
+                <td><%= collaborator.email %></td>
+                <td><%= collaborator.phone_number || "-" %></td>
+                <td>
+                  <span class="pill <%= collaborator.is_active ? 'pill-success' : 'pill-muted' %>">
+                    <%= collaborator.statusLabel %>
+                  </span>
+                </td>
+                <td><%= collaborator.created_at %></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="table-action" href="/users/<%= collaborator.id %>/edit">Modifica</a>
+                    <% if (currentUser && Number(currentUser.id) !== Number(collaborator.id)) { %>
+                      <form class="inline-form" method="POST" action="/users/<%= collaborator.id %>/toggle">
+                        <button class="table-action table-button" type="submit">
+                          <%= collaborator.is_active ? "Disattiva" : "Attiva" %>
+                        </button>
+                      </form>
+                    <% } else { %>
+                      <span class="table-action disabled-action">Profilo</span>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+<%- include("partials/footer") %>

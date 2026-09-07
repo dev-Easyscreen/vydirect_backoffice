@@ -1,0 +1,33 @@
+<%- include("partials/header", { title: "Modifica cliente", active: "clients", user }) %>
+
+<section class="page-hero compact">
+  <div><span class="eyebrow">Amministrazione</span><h1>Modifica <%= client.name %></h1><p>Aggiorna i dati principali dell’azienda in Firebase.</p></div>
+  <a class="button secondary" href="/clients/<%= encodeURIComponent(client.id) %>">Annulla</a>
+</section>
+
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+<form action="/clients/<%= encodeURIComponent(client.id) %>/edit" method="POST" class="form-panel">
+  <div class="form-section"><div class="section-heading"><span class="eyebrow">Azienda</span><h2>Dati principali</h2></div>
+    <div class="field-grid">
+      <label><span>Nome azienda</span><input name="name" value="<%= formData.name %>" required /></label>
+      <label><span>Partita IVA</span><input name="vatNumber" value="<%= formData.vatNumber %>" /></label>
+    </div>
+  </div>
+  <div class="form-section"><div class="section-heading"><span class="eyebrow">Sede</span><h2>Indirizzo</h2></div>
+    <div class="field-grid">
+      <label><span>Via</span><input name="via" value="<%= formData.via %>" /></label>
+      <label><span>CAP</span><input name="cap" value="<%= formData.cap %>" /></label>
+      <label><span>Città</span><input name="citta" value="<%= formData.citta %>" /></label>
+      <label><span>Provincia</span><input name="provincia" value="<%= formData.provincia %>" /></label>
+      <label><span>Regione</span><input name="regione" value="<%= formData.regione %>" /></label>
+    </div>
+  </div>
+  <div class="form-section"><div class="section-heading"><span class="eyebrow">Contatti</span><h2>Telefono</h2></div>
+    <div class="field-grid"><label><span>Prefisso</span><input name="prefisso" value="<%= formData.prefisso %>" /></label><label><span>Numero</span><input name="numero" value="<%= formData.numero %>" /></label></div>
+  </div>
+  <div class="form-section"><label class="switch-row" for="active"><input id="active" type="checkbox" name="active" <%= formData.active ? 'checked' : '' %> /><span>Cliente attivo</span></label></div>
+  <div class="form-actions"><a class="button secondary" href="/clients/<%= encodeURIComponent(client.id) %>">Annulla</a><button class="button primary" type="submit">Salva modifiche</button></div>
+</form>
+
+<%- include("partials/footer") %>

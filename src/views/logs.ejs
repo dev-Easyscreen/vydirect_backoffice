@@ -1,0 +1,181 @@
+<%# Vista elenco log. %>
+<%- include("partials/header", { title: "Logs", active: "logs", user }) %>
+  <section class="page-hero">
+    <div>
+      <span class="eyebrow">Diagnostica</span>
+      <h1>Logs dispositivi</h1>
+      <p>Ultimi eventi ricevuti dai device, ordinati per timestamp e filtrabili lato server.</p>
+    </div>
+  </section>
+
+  <form method="GET" action="/logs" class="filter-bar">
+    <label>
+      <span>Device ID</span>
+      <input type="text" name="deviceId" value="<%= filters.deviceId || '' %>" placeholder="device-001" />
+    </label>
+
+    <label>
+      <span>Client ID</span>
+      <input type="text" name="clientId" value="<%= filters.clientId || '' %>" placeholder="client-001" />
+    </label>
+
+    <label>
+      <span>Level</span>
+      <select name="level">
+        <option value="">Tutti</option>
+        <option value="INFO" <%= filters.level === 'INFO' ? 'selected' : '' %>>INFO</option>
+        <option value="WARN" <%= filters.level === 'WARN' ? 'selected' : '' %>>WARN</option>
+        <option value="ERROR" <%= filters.level === 'ERROR' ? 'selected' : '' %>>ERROR</option>
+        <option value="CRITICAL" <%= filters.level === 'CRITICAL' ? 'selected' : '' %>>CRITICAL</option>
+      </select>
+    </label>
+
+    <button class="button primary" type="submit">
+      <span>Filtra</span>
+      <span aria-hidden="true">&rarr;</span>
+    </button>
+  </form>
+
+  <% if (!logs || logs.length === 0) { %>
+    <section class="empty-state">
+      <span class="empty-icon">!</span>
+      <h2>Nessun log disponibile</h2>
+      <p>Quando i dispositivi inviano eventi, li troverai in questa vista.</p>
+    </section>
+  <% } else { %>
+    <section class="table-card" aria-label="Lista log dispositivi">
+      <div class="table-header">
+        <div>
+          <span class="eyebrow">Risultati</span>
+          <h2><%= logs.length %> log</h2>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table logs-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Device</th>
+              <th>Client</th>
+              <th>Level</th>
+              <th>Tag</th>
+              <th>Event</th>
+              <th>Message</th>
+              <th>Meta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% logs.forEach(log => { %>
+              <tr>
+                <td><%= log.ts %></td>
+                <td><%= log.device_id %></td>
+                <td><%= log.client_id || '-' %></td>
+                <td>
+                  <% if (['WARN', 'ERROR', 'CRITICAL'].includes(log.level)) { %>
+                    <button
+                      type="button"
+                      class="level level-<%= String(log.level || '').toLowerCase() %> log-owner-trigger"
+                      data-client-id="<%= log.client_id || '' %>"
+                      data-device-id="<%= log.device_id || '' %>"
+                    ><%= log.level %></button>
+                  <% } else { %>
+                    <span class="level level-<%= String(log.level || '').toLowerCase() %>"><%= log.level %></span>
+                  <% } %>
+                </td>
+                <td><%= log.tag || '-' %></td>
+                <td><%= log.event_name || '-' %></td>
+                <td><%= log.message %></td>
+                <td>
+                  <pre><%= log.meta ? JSON.stringify(log.meta, null, 2) : '-' %></pre>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+  </section>
+  <% } %>
+
+  <dialog id="deviceOwnerDialog" class="device-owner-dialog">
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow">Firebase</span>
+        <h2>Proprietario del device</h2>
+      </div>
+      <button type="button" class="dialog-close" data-close-owner-dialog aria-label="Chiudi">&times;</button>
+    </div>
+    <div id="deviceOwnerContent" class="dialog-content">Caricamento...</div>
+  </dialog>
+
+  <script>
+    const ownerDialog = document.getElementById("deviceOwnerDialog");
+    const ownerContent = document.getElementById("deviceOwnerContent");
+    const ownerCache = new Map();
+    const ownerCacheTtl = 5 * 60 * 1000;
+
+    document.querySelectorAll(".log-owner-trigger").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const clientId = button.dataset.clientId;
+        const deviceId = button.dataset.deviceId;
+        ownerContent.textContent = "Lettura dati device...";
+        ownerDialog.showModal();
+
+        try {
+          if (!clientId || !deviceId || clientId.includes("/") || deviceId.includes("/")) {
+            throw new Error("Il log non contiene un percorso client/device valido");
+          }
+
+          const cacheKey = `${clientId}/${deviceId}`;
+          const cached = ownerCache.get(cacheKey);
+          let owner = cached && cached.expiresAt > Date.now() ? cached.value : null;
+
+          if (!owner) {
+            const response = await fetch(`/logs/device-owner?clientId=${encodeURIComponent(clientId)}&deviceId=${encodeURIComponent(deviceId)}`);
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) throw new Error(payload.error || "Errore caricamento dati");
+            owner = payload.owner;
+            ownerCache.set(cacheKey, { value: owner, expiresAt: Date.now() + ownerCacheTtl });
+          }
+          ownerContent.innerHTML = `
+            <dl class="detail-list">
+              <dt>Azienda</dt><dd>${escapeHtml(owner.companyName || owner.clientId)}</dd>
+              <dt>Device</dt><dd>${escapeHtml(owner.deviceName || owner.deviceId)}</dd>
+              <dt>Device ID</dt><dd>${escapeHtml(owner.deviceId)}</dd>
+              <dt>Stato</dt><dd>${escapeHtml(owner.status || "-")}</dd>
+              <dt>Ultimo contatto</dt><dd>${escapeHtml(formatFirebaseDate(owner.lastSeen))}</dd>
+            </dl>`;
+        } catch (error) {
+          ownerContent.textContent = error.message;
+        }
+      });
+    });
+
+    document.querySelector("[data-close-owner-dialog]")?.addEventListener("click", () => ownerDialog.close());
+    ownerDialog?.addEventListener("click", (event) => {
+      if (event.target === ownerDialog) ownerDialog.close();
+    });
+
+    function escapeHtml(value) {
+      return String(value ?? "-").replace(/[&<>'"]/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
+      }[char]));
+    }
+
+    function formatFirebaseDate(value) {
+      if (!value) return "-";
+      if (typeof value === "string") return value;
+      if (typeof value.toDate === "function") return value.toDate().toLocaleString("it-IT");
+      if (value.seconds) return new Date(value.seconds * 1000).toLocaleString("it-IT");
+      if (value._seconds) return new Date(value._seconds * 1000).toLocaleString("it-IT");
+      return String(value);
+    }
+
+    function firstValue(data, keys, fallback) {
+      for (const key of keys) {
+        if (data?.[key] !== undefined && data[key] !== null && String(data[key]).trim()) return data[key];
+      }
+      return fallback;
+    }
+  </script>
+<%- include("partials/footer") %>

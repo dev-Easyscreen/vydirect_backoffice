@@ -1,0 +1,15 @@
+# Secrets e configurazioni locali
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dipendenze
+node_modules/
+
+# Dati runtime e file persistenti di produzione
+storage/
+
+# Log e file temporanei
+*.log
+npm-debug.log*

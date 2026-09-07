@@ -1,0 +1,62 @@
+<%# Header condiviso delle viste EJS. %>
+<%
+  const pageTitle = typeof title !== "undefined" ? title : "Backoffice";
+  const activePage = typeof active !== "undefined" ? active : "";
+  const currentUser = typeof user !== "undefined" ? user : null;
+  const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+
+  const navItems = [
+    { key: "dashboard", label: "Dashboard", href: "/dashboard" },
+    { key: "releases", label: "Releases", href: "/releases" },
+    { key: "logs", label: "Logs", href: "/logs" },
+    { key: "tickets", label: "Tickets", href: "/tickets" },
+    { key: "clients", label: "Clienti", href: "/clients" },
+    { key: "plans", label: "Piani", href: "/plans" },
+    { key: "api-docs", label: "API", href: "/api-docs" },
+    ...(isAdmin
+      ? [{ key: "users", label: "Utenti tecnici", href: "/users" }]
+      : []),
+  ];
+%>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= pageTitle %> | EasyScreen</title>
+  <link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigazione principale">
+      <a class="brand" href="/dashboard" aria-label="EasyScreen dashboard">
+        <span class="brand-mark">ES</span>
+        <span>
+          <strong>EasyScreen</strong>
+          <small>Backoffice</small>
+        </span>
+      </a>
+
+      <nav class="side-nav">
+        <% navItems.forEach(item => { %>
+          <a class="<%= activePage === item.key ? 'active' : '' %>" href="<%= item.href %>">
+            <span class="nav-dot"></span>
+            <%= item.label %>
+          </a>
+        <% }) %>
+      </nav>
+
+      <div class="sidebar-footer">
+        <% if (currentUser) { %>
+          <span class="eyebrow">Sessione</span>
+          <strong><%= currentUser.fullName || currentUser.email %></strong>
+          <small><%= currentUser.role === "admin" ? "Amministratore" : "Tecnico" %></small>
+          <a class="text-link" href="/users/<%= currentUser.id %>/edit">Profilo</a>
+          <a class="text-link" href="/logout">Logout</a>
+        <% } else { %>
+          <a class="text-link" href="/login">Vai al login</a>
+        <% } %>
+      </div>
+    </aside>
+
+    <main class="main-panel">

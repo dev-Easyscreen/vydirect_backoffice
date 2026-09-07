@@ -1,0 +1,83 @@
+<%# Vista login del backoffice. %>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | EasyScreen</title>
+  <link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-definition" aria-label="Definizione backoffice">
+      <a class="brand login-brand" href="/login" aria-label="EasyScreen login">
+        <span class="brand-mark">ES</span>
+        <span>
+          <strong>EasyScreen</strong>
+          <small>Backoffice</small>
+        </span>
+      </a>
+
+      <div class="definition-copy">
+        <span class="eyebrow">Control center</span>
+        <h1>Release, aggiornamenti e log Android in un unico pannello.</h1>
+        <p>
+          Gestisci APK, scope di distribuzione e diagnostica dispositivi con
+          una console pulita, veloce e pensata per operazioni quotidiane.
+        </p>
+      </div>
+
+      <div class="definition-grid" aria-label="Funzioni principali">
+        <div>
+          <span>01</span>
+          <strong>Release mirate</strong>
+          <p>Global, client o device.</p>
+        </div>
+        <div>
+          <span>02</span>
+          <strong>Log ordinati</strong>
+          <p>Filtri rapidi e livelli critici.</p>
+        </div>
+        <div>
+          <span>03</span>
+          <strong>API protette</strong>
+          <p>Token dedicato per i dispositivi.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-panel" aria-label="Accesso backoffice">
+      <form method="POST" action="/login" class="auth-card">
+        <div class="form-heading">
+          <span class="eyebrow">Area riservata</span>
+          <h2>Accedi al backoffice</h2>
+          <p>Usa le credenziali amministratore configurate per EasyScreen.</p>
+        </div>
+
+        <% if (typeof error !== "undefined") { %>
+          <div class="alert error"><%= error %></div>
+        <% } %>
+
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          value="<%= typeof email !== 'undefined' ? email : '' %>"
+          placeholder="admin@example.com"
+          autocomplete="email"
+          required
+        />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Password" autocomplete="current-password" required />
+
+        <button class="button primary" type="submit">
+          <span>Accedi</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
