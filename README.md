@@ -10,6 +10,10 @@ API_REFERENCE.md
 
 ## Variabili Obbligatorie in Produzione
 
+In produzione impostare tutte le variabili dal pannello Hostinger e assicurarsi
+che `NODE_ENV` sia valorizzato a `production`. L'applicazione non carica alcun
+file `.env` quando `NODE_ENV=production`.
+
 ```txt
 PORT=3000
 NODE_ENV=production

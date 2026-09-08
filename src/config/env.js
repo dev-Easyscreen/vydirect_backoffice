@@ -1,17 +1,8 @@
 // Configurazione e lettura delle variabili d'ambiente.
-const fs = require("fs");
-const path = require("path");
-const dotenv = require("dotenv");
-
-const hasLocalEnv = fs.existsSync(path.resolve(".env.local"));
-const environment = process.env.NODE_ENV || (hasLocalEnv ? "development" : "production");
-const envFileName = environment === "production" ? ".env" : ".env.local";
-const envFilePath = path.resolve(envFileName);
-
-if (fs.existsSync(envFilePath)) {
-  dotenv.config({ path: envFilePath, quiet: true });
-} else {
-  console.warn(`File ambiente non trovato: ${envFileName}`);
+// In produzione le variabili devono essere configurate nell'ambiente di
+// esecuzione (ad esempio dal pannello Hostinger), senza leggere file locali.
+if (process.env.NODE_ENV !== "production") {
+  require("dotenv").config({ quiet: true });
 }
 
 const sessionSecret =
