@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "init-db": "node scripts/init-db.js",
+    "sync:registry": "node scripts/sync-firebase-registry.js",
     "seed-admin": "node scripts/seed-admin.js",
     "test:api": "node scripts/api-smoke-test.js",
     "test:mysql": "node scripts/test-mysql-connection.js"

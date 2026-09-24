@@ -82,6 +82,8 @@ function registerRoutes() {
   const apiUpdatesRoutes = require("./routes/api.updates");
   const apiLogsRoutes = require("./routes/api.logs");
   const apiTicketsRoutes = require("./routes/api.tickets");
+  const apiDevicesRoutes = require("./routes/api.devices");
+  const runtimeStatusController = require("./controllers/runtimeStatusController");
 
   // root
   app.get("/", (req, res) => {
@@ -149,6 +151,8 @@ function registerRoutes() {
   app.post("/users/:id/toggle", authMiddleware, requireRole("admin"), usersController.toggleStatus);
 
   // api
+  app.use("/api/devices", apiDevicesRoutes);
+  app.get("/api/clients/:clientId/devices/runtime-status", apiAuth, runtimeStatusController.getByClient);
   app.use("/api", apiAuth);
   app.use("/api/releases", apiReleasesRoutes);
   app.use("/api/updates", apiUpdatesRoutes);

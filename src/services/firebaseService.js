@@ -1,36 +1,50 @@
 // Accesso server-side a Firestore. Le credenziali restano solo nel backend.
 const admin = require("firebase-admin");
 const { getFirestore: getAdminFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const env = require("../config/env");
 
 let firestore = null;
+let firebaseApp = null;
 const ownerCache = new Map();
 const OWNER_CACHE_TTL_MS = 5 * 60 * 1000;
 let clientsCache = null;
 let clientDetailsCache = new Map();
 let plansCache = null;
 
-function getFirestore() {
-  if (firestore) return firestore;
-
+function getFirebaseApp() {
+  if (firebaseApp) return firebaseApp;
   if (!env.firebaseProjectId || !env.firebaseClientEmail || !env.firebasePrivateKey) {
     const error = new Error("Configurazione Firebase Admin mancante");
     error.code = "FIREBASE_NOT_CONFIGURED";
     throw error;
   }
 
-  if (!admin.getApps().length) {
-    admin.initializeApp({
+  firebaseApp = admin.getApps().length
+    ? admin.getApp()
+    : admin.initializeApp({
       credential: admin.cert({
         projectId: env.firebaseProjectId,
         clientEmail: env.firebaseClientEmail,
         privateKey: env.firebasePrivateKey,
       }),
     });
-  }
+  return firebaseApp;
+}
+
+function getFirestore() {
+  if (firestore) return firestore;
+  getFirebaseApp();
 
   firestore = getAdminFirestore();
   return firestore;
+}
+
+async function verifyFirebaseIdToken(token) {
+  getFirebaseApp();
+  // La verifica standard usa la firma e la scadenza del token senza una
+  // richiesta di rete aggiuntiva per controllare la revoca a ogni heartbeat.
+  return getAuth().verifyIdToken(token);
 }
 
 function validateId(value, fieldName) {
@@ -208,4 +222,11 @@ async function updateClient(clientId, data) {
   clientsCache = null;
 }
 
-module.exports = { getDeviceOwner, listClients, listPlans, getClientDetails, updateClient };
+module.exports = {
+  getDeviceOwner,
+  listClients,
+  listPlans,
+  getClientDetails,
+  updateClient,
+  verifyFirebaseIdToken,
+};

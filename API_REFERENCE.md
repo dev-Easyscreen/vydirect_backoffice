@@ -18,7 +18,9 @@ http://127.0.0.1:3000
 
 ## Autenticazione API
 
-Tutte le rotte sotto `/api` richiedono un token.
+Le rotte `/api` richiedono autenticazione. Le API di log, ticket, release,
+aggiornamenti e consultazione runtime usano `API_TOKEN`; l'endpoint di
+heartbeat usato dal device usa invece il `FIREBASE_ID_TOKEN` del device.
 
 Header consigliato:
 
@@ -68,6 +70,9 @@ Status HTTP: `401`.
 | Lista release | `GET` | `/api/releases` | Si | Debug o diagnostica update | Release APK disponibili |
 | Download release | `GET` | `/api/releases/{id}/download` | Si | Quando `/api/updates/check` ritorna `update: true` | File APK |
 | Check aggiornamenti | `GET` | `/api/updates/check` | Si | All'avvio, periodicamente, o su comando manuale | Stato update per launcher, agent e app |
+| Heartbeat device | `POST` | `/api/devices/runtime-status` | Firebase ID token | Invio periodico dello stato | Stato accettato, duplicato o obsoleto |
+| Stato device | `GET` | `/api/devices/{deviceUid}/runtime-status` | API token | Dashboard o diagnostica | Ultimo stato MySQL |
+| Stato device per cliente | `GET` | `/api/clients/{clientUid}/devices/runtime-status` | API token | Dashboard cliente | Stati e riepilogo devices |
 
 ## Header Standard Android
 
@@ -83,6 +88,10 @@ Per le `POST` JSON aggiungere:
 ```txt
 Content-Type: application/json
 ```
+
+Eccezione heartbeat: `POST /api/devices/runtime-status` deve inviare
+`Authorization: Bearer <FIREBASE_ID_TOKEN>` ottenuto dal device. Non deve
+usare `API_TOKEN` incorporato nell'applicazione Android.
 
 ## GET /health
 
@@ -505,3 +514,55 @@ Smoke test automatico:
 ```bash
 BASE_URL="https://darkslategrey-worm-650755.hostingersite.com" API_TOKEN="<API_TOKEN>" npm run test:api
 ```
+
+## Runtime status device
+
+Lo stato runtime e l'heartbeat vengono salvati in MySQL, non in Firestore.
+L'endpoint del device richiede un Firebase ID token:
+
+```txt
+POST /api/devices/runtime-status
+Authorization: Bearer <FIREBASE_ID_TOKEN>
+```
+
+Payload minimo:
+
+```json
+{
+  "deviceUid": "device_456",
+  "clientUid": "client_123",
+  "status": "online",
+  "reportedAt": 1727170000000,
+  "sequence": 123
+}
+```
+
+Campi opzionali: `playerState`, `agentVersion`, `appVersion`,
+`networkTransport`, `networkOnline`, `heartbeatAgeMs`, `watchdogAction`,
+`wakeMode` ed `eventId`.
+
+Endpoint per la web app Vydirect:
+
+```txt
+GET /api/devices/{deviceUid}/runtime-status
+GET /api/clients/{clientUid}/devices/runtime-status
+Authorization: Bearer <API_TOKEN>
+```
+
+Il registro `devices` MySQL deve contenere il device prima dell'invio del
+primo heartbeat. Il server verifica il token Firebase e ricava il `clientUid`
+dal registro locale; il `clientUid` inviato dal device non è considerato
+autorevole.
+
+## Inizializzazione del registro
+
+La sincronizzazione Firebase -> MySQL e' manuale e va eseguita solo quando
+vengono aggiunti o modificati clienti e device:
+
+```bash
+npm run sync:registry
+```
+
+Il comando legge la collection `clients` e le subcollection `devices`, poi
+aggiorna le tabelle locali `clients` e `devices`. Il heartbeat successivo usa
+solo MySQL e non legge Firestore.

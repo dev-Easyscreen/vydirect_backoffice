@@ -11,10 +11,19 @@
 <section class="content-band api-docs-page">
   <div class="api-security-note">
     <strong>Autenticazione obbligatoria</strong>
-    <p>Tutte le API richiedono il token configurato in <code>API_TOKEN</code>. Il token reale non viene mostrato in questa pagina.</p>
+    <p>Le API di log, ticket, release e consultazione runtime richiedono il token configurato in <code>API_TOKEN</code>. Il token reale non viene mostrato in questa pagina.</p>
     <pre><code>Authorization: Bearer &lt;API_TOKEN&gt;</code></pre>
     <p>In alternativa è possibile usare:</p>
     <pre><code>X-API-Token: &lt;API_TOKEN&gt;</code></pre>
+  </div>
+
+  <div class="api-section">
+    <span class="eyebrow">Release e aggiornamenti</span>
+    <h2>Distribuzione APK</h2>
+
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/updates/check</code></div><p>Controlla se esiste una release piu recente per launcher, agent o app. Filtri: <code>clientId</code>, <code>deviceId</code>, <code>launcherVersionCode</code>, <code>agentVersionCode</code>, <code>appVersionCode</code>.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/releases</code></div><p>Restituisce le release disponibili secondo lo scope globale, cliente o device.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/releases/:id/download</code></div><p>Scarica l'APK associato alla release. I file restano nello storage persistente configurato dal server.</p></article>
   </div>
 
   <div class="api-section">
@@ -51,6 +60,43 @@
       <div class="api-card-title"><span class="method get">GET</span><code>/api/logs/errors/latest</code></div>
       <p>Restituisce gli ultimi 50 log con livello <code>ERROR</code> o <code>CRITICAL</code>.</p>
     </article>
+
+    <article class="api-card">
+      <div class="api-card-title"><span class="method get">GET</span><code>/api/logs/device-owner</code></div>
+      <p>Recupera da Firebase il cliente e i dati del device richiesto. Va usato solo all'apertura del dettaglio di un errore, non durante il polling della lista.</p>
+    </article>
+  </div>
+
+  <div class="api-section">
+    <span class="eyebrow">Runtime device</span>
+    <h2>Heartbeat e stato corrente</h2>
+
+    <article class="api-card">
+      <div class="api-card-title"><span class="method post">POST</span><code>/api/devices/runtime-status</code></div>
+      <p>Endpoint usato da AgentService. Richiede il Firebase ID token del device, verifica il registro MySQL e aggiorna una sola riga MySQL. Non usa il token API del backoffice.</p>
+      <pre><code>{
+  "deviceUid": "device_456",
+  "clientUid": "client_123",
+  "status": "online",
+  "reportedAt": 1727170000000,
+  "sequence": 123,
+  "playerState": "PLAYING",
+  "agentVersion": "1.4.0",
+  "appVersion": "2.5.4",
+  "networkTransport": "WIFI",
+  "networkOnline": true
+}</code></pre>
+    </article>
+
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/devices/:deviceId/runtime-status</code></div><p>Richiede il token API usato dalla web app e restituisce l’ultimo stato del device.</p></article>
+    <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/clients/:clientId/devices/runtime-status</code></div><p>Restituisce tutti gli stati del cliente e il riepilogo online/offline/sleeping con una sola query MySQL.</p></article>
+  </div>
+
+  <div class="api-section">
+    <span class="eyebrow">Collegamento device</span>
+    <h2>Autorizzazione heartbeat</h2>
+    <p>Prima del primo heartbeat il device deve essere registrato in MySQL nella tabella <code>devices</code>, collegato a una riga <code>clients</code>. Il token Firebase deve avere come UID il valore del device oppure il valore memorizzato in <code>firebase_uid</code>.</p>
+    <p>Il server usa <code>clientUid</code> e <code>deviceUid</code> per cercare il record locale; il client non puo cambiare la propria associazione inviando un valore diverso.</p>
   </div>
 
   <div class="api-section">

@@ -1,8 +1,25 @@
 // Configurazione e lettura delle variabili d'ambiente.
-// In produzione le variabili devono essere configurate nell'ambiente di
-// esecuzione (ad esempio dal pannello Hostinger), senza leggere file locali.
-if (process.env.NODE_ENV !== "production") {
-  require("dotenv").config({ quiet: true });
+// In locale usiamo .env.local; in produzione usiamo .env. Le variabili già
+// presenti nell'ambiente di Hostinger hanno precedenza sui valori del file.
+const fs = require("fs");
+const path = require("path");
+const dotenv = require("dotenv");
+
+const requestedEnvironment = String(process.env.NODE_ENV || "")
+  .trim()
+  .toLowerCase();
+const isProduction = requestedEnvironment === "production";
+const localEnvPath = path.resolve(process.cwd(), ".env.local");
+const productionEnvPath = path.resolve(process.cwd(), ".env");
+
+const envPath = isProduction
+  ? productionEnvPath
+  : fs.existsSync(localEnvPath)
+    ? localEnvPath
+    : productionEnvPath;
+
+if (fs.existsSync(envPath)) {
+  dotenv.config({ path: envPath, quiet: true });
 }
 
 const sessionSecret =
