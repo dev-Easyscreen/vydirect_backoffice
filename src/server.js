@@ -35,7 +35,7 @@ app.use("/api", (req, res, next) => {
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Authorization, Content-Type, Accept, X-API-Token"
+    "Authorization, Content-Type, Accept, X-API-Token, X-Device-API-Key"
   );
 
   if (req.method === "OPTIONS") {
@@ -74,8 +74,10 @@ function registerRoutes() {
   const apiDocsController = require("./controllers/apiDocsController");
   const clientsController = require("./controllers/clientsController");
   const clientDetailsController = require("./controllers/clientDetailsController");
+  const clientManagementController = require("./controllers/clientManagementController");
   const clientEditController = require("./controllers/clientEditController");
   const plansController = require("./controllers/plansController");
+  const firebaseUsersController = require("./controllers/firebaseUsersController");
 
   // api routes
   const apiReleasesRoutes = require("./routes/api.releases");
@@ -112,7 +114,12 @@ function registerRoutes() {
   app.get("/clients/:clientId", authMiddleware, requireRole("admin", "operator"), clientDetailsController.page);
   app.get("/clients/:clientId/edit", authMiddleware, requireRole("admin"), clientEditController.page);
   app.post("/clients/:clientId/edit", authMiddleware, requireRole("admin"), clientEditController.update);
+  app.post("/clients/:clientId/members", authMiddleware, requireRole("admin"), clientManagementController.addMember);
+  app.post("/clients/:clientId/members/:uid/remove", authMiddleware, requireRole("admin"), clientManagementController.removeMember);
+  app.post("/clients/:clientId/api-keys", authMiddleware, requireRole("admin"), clientManagementController.createApiKey);
+  app.post("/clients/:clientId/api-keys/:keyId/revoke", authMiddleware, requireRole("admin"), clientManagementController.revokeApiKey);
   app.get("/plans", authMiddleware, requireRole("admin", "operator"), plansController.listPage);
+  app.get("/firebase-users", authMiddleware, requireRole("admin"), firebaseUsersController.page);
 
   // setup
   app.get("/setup", (req, res) => {

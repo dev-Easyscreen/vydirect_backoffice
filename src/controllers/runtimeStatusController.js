@@ -55,6 +55,8 @@ function serializeRow(row) {
   return {
     deviceId: row.device_uid,
     clientId: row.client_uid,
+    deviceUid: row.device_uid,
+    clientUid: row.client_uid,
     name: row.name || null,
     status: row.status || "unknown",
     playerState: row.player_state || null,
@@ -82,11 +84,11 @@ exports.ingest = async (req, res) => {
   const currentSequence = existing?.last_sequence === null || existing?.last_sequence === undefined ? null : Number(existing.last_sequence);
 
   if (currentSequence !== null && sequence === currentSequence) {
-    return res.json({ ok: true, accepted: false, duplicate: true, stale: false, deviceId: deviceUid, clientId: clientUid, status: existing.status, serverTime: new Date().toISOString() });
+    return res.json({ ok: true, accepted: false, duplicate: true, stale: false, deviceId: deviceUid, clientId: clientUid, deviceUid, clientUid, status: existing.status, serverTime: new Date().toISOString() });
   }
 
   if (currentSequence !== null && sequence < currentSequence) {
-    return res.json({ ok: true, accepted: false, duplicate: false, stale: true, deviceId: deviceUid, clientId: clientUid, serverTime: new Date().toISOString() });
+    return res.json({ ok: true, accepted: false, duplicate: false, stale: true, deviceId: deviceUid, clientId: clientUid, deviceUid, clientUid, serverTime: new Date().toISOString() });
   }
 
   const body = req.body || {};
@@ -137,6 +139,8 @@ exports.ingest = async (req, res) => {
     stale: false,
     deviceId: deviceUid,
     clientId: clientUid,
+    deviceUid,
+    clientUid,
     status,
     serverTime: new Date().toISOString(),
     lastSeenAt: row?.last_seen_at || null,

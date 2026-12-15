@@ -19,6 +19,7 @@
     <article class="metric-card"><span class="metric-label">Stato</span><strong><%= client.active ? "Attivo" : "Disabilitato" %></strong><p>Stato operativo dell’azienda.</p></article>
     <article class="metric-card"><span class="metric-label">Piano</span><strong><%= client.billing.planId || "-" %></strong><p>Spazio utilizzato: <%= formatBytes(client.billing.storageUsedBytes || 0) %>.</p></article>
     <article class="metric-card"><span class="metric-label">Dispositivi</span><strong><%= client.devices.length %></strong><p>Device associati a questo cliente.</p></article>
+    <article class="metric-card"><span class="metric-label">Utenti Firebase</span><strong><%= client.memberCount || 0 %></strong><p>Membri assegnati all'azienda.</p></article>
   </section>
 
   <section class="content-band client-detail-sections">
@@ -51,6 +52,59 @@
       </table></div>
     <% } %>
   </section>
+
+  <section class="content-band client-detail-sections">
+    <div class="section-heading"><span class="eyebrow">Piano e quote</span><h2>Limiti operativi</h2></div>
+    <dl class="detail-list">
+      <dt>Spazio massimo</dt><dd><%= formatBytes(client.quota.maxStorageBytes) %><%= client.quota.hasCustomStorage ? " (personalizzato)" : " (piano)" %></dd>
+      <dt>Upload massimo per file</dt><dd><%= formatBytes(client.quota.maxUploadBytesPerFile) %><%= client.quota.hasCustomUpload ? " (personalizzato)" : " (piano)" %></dd>
+      <dt>Spazio utilizzato</dt><dd><%= formatBytes(client.billing.storageUsedBytes || 0) %></dd>
+    </dl>
+  </section>
+
+  <section class="table-card" aria-label="Membri Firebase del cliente">
+    <div class="table-header"><div><span class="eyebrow">Firebase / members</span><h2>Utenti assegnati (<%= client.memberCount || 0 %>)</h2></div></div>
+    <% if (!client.members || !client.members.length) { %>
+      <div class="empty-state"><h2>Nessun utente assegnato</h2><p>Assegna un utente Firebase a questo cliente per abilitarne l'accesso.</p></div>
+    <% } else { %>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Nome</th><th>Email</th><th>Ruolo</th><th>UID</th><% if (user && user.role === 'admin') { %><th>Azioni</th><% } %></tr></thead>
+        <tbody><% client.members.forEach((member) => { %>
+          <tr>
+            <td><strong><%= member.name || '-' %></strong></td>
+            <td><%= member.email || '-' %></td>
+            <td><span class="pill"><%= member.role %></span></td>
+            <td><code><%= member.uid %></code></td>
+            <% if (user && user.role === 'admin') { %><td><form method="POST" action="/clients/<%= encodeURIComponent(client.id) %>/members/<%= encodeURIComponent(member.uid) %>/remove"><button class="table-action danger" type="submit">Rimuovi</button></form></td><% } %>
+          </tr>
+        <% }) %></tbody>
+      </table></div>
+    <% } %>
+
+    <% if (user && user.role === 'admin') { %>
+      <form method="POST" action="/clients/<%= encodeURIComponent(client.id) %>/members" class="inline-form management-form">
+        <label><span>Aggiungi utente Firebase</span><select name="uid" required><option value="">Seleziona un utente</option><% (firebaseUsers || []).filter((candidate) => !candidate.disabled && !client.members.some((member) => member.uid === candidate.uid)).forEach((candidate) => { %><option value="<%= candidate.uid %>"><%= candidate.name %> — <%= candidate.email || candidate.uid %></option><% }) %></select></label>
+        <label><span>Ruolo</span><select name="role"><option value="user">Utente</option><option value="admin">Admin cliente</option></select></label>
+        <button class="button primary" type="submit">Assegna utente</button>
+      </form>
+    <% } %>
+  </section>
+
+  <% if (user && user.role === 'admin') { %>
+    <section class="table-card" aria-label="Chiavi API heartbeat">
+      <div class="table-header"><div><span class="eyebrow">Heartbeat</span><h2>Chiavi API dei device</h2></div></div>
+      <% if (generatedApiKey) { %><div class="alert success"><strong>Chiave generata: copiala ora</strong><p>Per sicurezza viene mostrata solo in questa pagina.</p><code class="api-key-reveal"><%= generatedApiKey %></code></div><% } %>
+      <form method="POST" action="/clients/<%= encodeURIComponent(client.id) %>/api-keys" class="inline-form management-form">
+        <label><span>Device</span><select name="deviceUid" required><option value="">Seleziona un device</option><% client.devices.forEach((device) => { %><option value="<%= device.id %>"><%= device.name %> — <%= device.id %></option><% }) %></select></label>
+        <label><span>Etichetta</span><input name="label" placeholder="Heartbeat produzione" maxlength="120" /></label>
+        <button class="button primary" type="submit">Genera chiave</button>
+      </form>
+      <% if (!apiKeys || !apiKeys.length) { %><div class="empty-state"><p>Nessuna chiave API attiva o revocata per questo cliente.</p></div><% } else { %>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Device</th><th>Etichetta</th><th>Chiave</th><th>Stato</th><th>Creata</th><th>Azioni</th></tr></thead><tbody><% apiKeys.forEach((apiKey) => { %><tr><td><code><%= apiKey.device_uid %></code></td><td><%= apiKey.label || '-' %></td><td><code><%= apiKey.key_prefix %>...</code></td><td><span class="pill <%= apiKey.active ? 'pill-success' : 'pill-muted' %>"><%= apiKey.active ? 'Attiva' : 'Revocata' %></span></td><td><%= apiKey.created_at || '-' %></td><td><% if (apiKey.active) { %><form method="POST" action="/clients/<%= encodeURIComponent(client.id) %>/api-keys/<%= apiKey.id %>/revoke"><button class="table-action danger" type="submit">Revoca</button></form><% } %></td></tr><% }) %></tbody></table></div>
+      <% } %>
+      <p class="form-help">Il device deve inviare la chiave nell'header <code>X-Device-API-Key</code>. Il valore completo non viene salvato nel database.</p>
+    </section>
+  <% } %>
 <% } %>
 
 <% function formatBytes(bytes) { if (!bytes) return '0 B'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1); return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`; } %>

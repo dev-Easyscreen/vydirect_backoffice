@@ -155,6 +155,31 @@ async function initializeDatabase() {
         ON UPDATE CASCADE ON DELETE RESTRICT
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS device_api_keys (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+      client_uid VARCHAR(128) NOT NULL,
+      device_uid VARCHAR(128) NOT NULL,
+      key_prefix VARCHAR(24) NOT NULL,
+      key_hash CHAR(64) NOT NULL,
+      label VARCHAR(120) NOT NULL DEFAULT '',
+      active TINYINT(1) NOT NULL DEFAULT 1,
+      created_by_user_id INT UNSIGNED NULL,
+      created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+      revoked_at DATETIME(3) NULL,
+      PRIMARY KEY (id),
+      UNIQUE KEY uq_device_api_keys_hash (key_hash),
+      KEY idx_device_api_keys_client (client_uid, active),
+      KEY idx_device_api_keys_device (device_uid, active),
+      CONSTRAINT fk_device_api_keys_client
+        FOREIGN KEY (client_uid) REFERENCES clients (client_uid)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+      CONSTRAINT fk_device_api_keys_device
+        FOREIGN KEY (device_uid) REFERENCES devices (device_uid)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 }
 
 async function seedAdminUser() {

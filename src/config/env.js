@@ -22,6 +22,19 @@ if (fs.existsSync(envPath)) {
   dotenv.config({ path: envPath, quiet: true });
 }
 
+function normalizeFirebasePrivateKey(value) {
+  if (!value) return undefined;
+
+  return String(value)
+    // Gestisce anche il caso in cui sia stato incollato il valore JSON
+    // completo, lasciando accidentalmente il finale `",`.
+    .replace(/["']\s*,?\s*$/, "")
+    .replace(/^["']\s*/, "")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r")
+    .trim();
+}
+
 const sessionSecret =
   process.env.SESSION_SECRET || "dev_session_secret_change_me";
 
@@ -48,7 +61,7 @@ module.exports = {
   },
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID,
   firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-  firebasePrivateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+  firebasePrivateKey: normalizeFirebasePrivateKey(process.env.FIREBASE_PRIVATE_KEY),
   uploadPath: process.env.UPLOAD_PATH || "storage/uploads/apks",
   apiToken: process.env.API_TOKEN,
   apiAuthHeader: process.env.API_AUTH_HEADER || "x-api-token",

@@ -14,7 +14,10 @@
     { key: "plans", label: "Piani", href: "/plans" },
     { key: "api-docs", label: "API", href: "/api-docs" },
     ...(isAdmin
-      ? [{ key: "users", label: "Utenti tecnici", href: "/users" }]
+      ? [
+          { key: "users", label: "Utenti tecnici", href: "/users" },
+          { key: "firebase-users", label: "Utenti Firebase", href: "/firebase-users" },
+        ]
       : []),
   ];
 %>

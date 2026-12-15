@@ -35,6 +35,7 @@
             <th>Località</th>
             <th>Piano</th>
             <th>Spazio utilizzato</th>
+            <th>Utenti</th>
             <th>Stato</th>
             <th>Dettaglio</th>
           </tr>
@@ -47,6 +48,7 @@
               <td><%= [client.city, client.province].filter(Boolean).join(', ') || '-' %></td>
               <td><span class="pill"><%= client.planId || '-' %></span></td>
               <td><%= formatBytes(client.storageUsedBytes) %></td>
+              <td><%= client.memberCount || 0 %></td>
               <td><span class="pill <%= client.active ? 'pill-success' : 'pill-muted' %>"><%= client.active ? 'Attivo' : 'Disattivo' %></span></td>
               <td><a class="table-action" href="/clients/<%= encodeURIComponent(client.id) %>">Apri</a></td>
             </tr>

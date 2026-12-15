@@ -26,8 +26,17 @@
   <div class="form-section"><div class="section-heading"><span class="eyebrow">Contatti</span><h2>Telefono</h2></div>
     <div class="field-grid"><label><span>Prefisso</span><input name="prefisso" value="<%= formData.prefisso %>" /></label><label><span>Numero</span><input name="numero" value="<%= formData.numero %>" /></label></div>
   </div>
+  <div class="form-section"><div class="section-heading"><span class="eyebrow">Piano e quote</span><h2>Limiti del cliente</h2></div>
+    <div class="field-grid">
+      <label><span>Piano</span><select name="planId" required><option value="">Seleziona un piano</option><% (plans || []).forEach((plan) => { %><option value="<%= plan.id %>" <%= formData.planId === plan.id ? 'selected' : '' %>><%= plan.label %> — <%= formatBytes(plan.maxStorageBytes) %></option><% }) %></select></label>
+      <label><span>Storage personalizzato (GB)</span><input name="customStorageGb" type="number" min="0" step="0.01" value="<%= formData.customStorageGb %>" placeholder="Vuoto = limite del piano" /><small>Lascia vuoto per usare il limite del piano.</small></label>
+      <label><span>Upload massimo personalizzato (MB)</span><input name="customUploadMb" type="number" min="0" step="0.01" value="<%= formData.customUploadMb %>" placeholder="Vuoto = limite del piano" /><small>Lascia vuoto per usare il limite del piano.</small></label>
+    </div>
+  </div>
   <div class="form-section"><label class="switch-row" for="active"><input id="active" type="checkbox" name="active" <%= formData.active ? 'checked' : '' %> /><span>Cliente attivo</span></label></div>
   <div class="form-actions"><a class="button secondary" href="/clients/<%= encodeURIComponent(client.id) %>">Annulla</a><button class="button primary" type="submit">Salva modifiche</button></div>
 </form>
+
+<% function formatBytes(bytes) { if (!bytes) return '0 B'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1); return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`; } %>
 
 <%- include("partials/footer") %>

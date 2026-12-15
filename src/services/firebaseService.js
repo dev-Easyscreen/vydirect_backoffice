@@ -1,5 +1,5 @@
 // Accesso server-side a Firestore. Le credenziali restano solo nel backend.
-const admin = require("firebase-admin");
+const { getApps, getApp, initializeApp, cert } = require("firebase-admin/app");
 const { getFirestore: getAdminFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const env = require("../config/env");
@@ -11,6 +11,7 @@ const OWNER_CACHE_TTL_MS = 5 * 60 * 1000;
 let clientsCache = null;
 let clientDetailsCache = new Map();
 let plansCache = null;
+let firebaseUsersCache = null;
 
 function getFirebaseApp() {
   if (firebaseApp) return firebaseApp;
@@ -20,10 +21,10 @@ function getFirebaseApp() {
     throw error;
   }
 
-  firebaseApp = admin.getApps().length
-    ? admin.getApp()
-    : admin.initializeApp({
-      credential: admin.cert({
+  firebaseApp = getApps().length
+    ? getApp()
+    : initializeApp({
+      credential: cert({
         projectId: env.firebaseProjectId,
         clientEmail: env.firebaseClientEmail,
         privateKey: env.firebasePrivateKey,
@@ -108,7 +109,17 @@ function serializeValue(value) {
 async function listClients() {
   if (clientsCache && clientsCache.expiresAt > Date.now()) return clientsCache.value;
 
-  const snapshot = await getFirestore().collection("clients").get();
+  const [snapshot, membersSnapshot] = await Promise.all([
+    getFirestore().collection("clients").get(),
+    getFirestore().collectionGroup("members").get(),
+  ]);
+  const memberCounts = new Map();
+  membersSnapshot.docs.forEach((member) => {
+    const clientRef = member.ref.parent.parent;
+    if (!clientRef) return;
+    memberCounts.set(clientRef.id, (memberCounts.get(clientRef.id) || 0) + 1);
+  });
+
   const clients = snapshot.docs
     .map((document) => {
       const data = document.data();
@@ -122,6 +133,7 @@ async function listClients() {
         region: data.Address?.Regione || data.address?.region || null,
         planId: data.billing?.planId || null,
         storageUsedBytes: Number(data.billing?.storageUsedBytes || 0),
+        memberCount: memberCounts.get(document.id) || 0,
         createdAt: serializeValue(data.createdAt),
         updatedAt: serializeValue(data.updatedAt),
       };
@@ -158,15 +170,134 @@ function serializeDeviceData(value) {
   return value;
 }
 
+function serializeMember(document) {
+  const data = document.data();
+  return {
+    uid: document.id,
+    role: data.role || "user",
+    email: data.email || null,
+    name: String(data.name || "").trim() || null,
+    addedAt: serializeDeviceData(data.addedAt),
+  };
+}
+
+async function listClientMembers(clientId) {
+  const safeClientId = validateId(clientId, "clientId");
+  const snapshot = await getFirestore()
+    .collection("clients")
+    .doc(safeClientId)
+    .collection("members")
+    .get();
+
+  return snapshot.docs
+    .map(serializeMember)
+    .sort((left, right) => (left.name || left.email || left.uid).localeCompare(right.name || right.email || right.uid, "it"));
+}
+
+async function listFirebaseUsers() {
+  getFirebaseApp();
+  if (firebaseUsersCache && firebaseUsersCache.expiresAt > Date.now()) {
+    return firebaseUsersCache.value;
+  }
+
+  const users = [];
+  let pageToken;
+
+  do {
+    const result = await getAuth().listUsers(1000, pageToken);
+    users.push(...result.users.map((user) => ({
+      uid: user.uid,
+      email: user.email || null,
+      name: user.displayName || user.email || user.uid,
+      disabled: Boolean(user.disabled),
+      photoUrl: user.photoURL || null,
+    })));
+    pageToken = result.pageToken;
+  } while (pageToken);
+
+  users.sort((left, right) => left.name.localeCompare(right.name, "it"));
+  firebaseUsersCache = { value: users, expiresAt: Date.now() + 60 * 1000 };
+  return users;
+}
+
+async function addClientMember(clientId, uid, role = "user") {
+  getFirebaseApp();
+  const safeClientId = validateId(clientId, "clientId");
+  const safeUid = validateId(uid, "uid");
+  const safeRole = ["admin", "user"].includes(role) ? role : "user";
+  const user = await getAuth().getUser(safeUid);
+
+  await getFirestore()
+    .collection("clients")
+    .doc(safeClientId)
+    .collection("members")
+    .doc(safeUid)
+    .set({
+      role: safeRole,
+      email: user.email || null,
+      name: user.displayName || user.email || safeUid,
+      updatedAt: FieldValue.serverTimestamp(),
+      addedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+
+  clientDetailsCache.delete(safeClientId);
+  firebaseUsersCache = null;
+}
+
+async function removeClientMember(clientId, uid) {
+  const safeClientId = validateId(clientId, "clientId");
+  const safeUid = validateId(uid, "uid");
+
+  await getFirestore()
+    .collection("clients")
+    .doc(safeClientId)
+    .collection("members")
+    .doc(safeUid)
+    .delete();
+
+  clientDetailsCache.delete(safeClientId);
+}
+
+async function listFirebaseUsersWithClients() {
+  const [users, membersSnapshot, clientsSnapshot] = await Promise.all([
+    listFirebaseUsers(),
+    getFirestore().collectionGroup("members").get(),
+    getFirestore().collection("clients").get(),
+  ]);
+  const clientNames = new Map(
+    clientsSnapshot.docs.map((document) => [document.id, document.data().name || document.id])
+  );
+  const assignments = new Map();
+
+  membersSnapshot.docs.forEach((member) => {
+    const clientRef = member.ref.parent.parent;
+    if (!clientRef) return;
+    const data = member.data();
+    const current = assignments.get(member.id) || [];
+    current.push({
+      clientId: clientRef.id,
+      clientName: clientNames.get(clientRef.id) || clientRef.id,
+      role: data.role || "user",
+    });
+    assignments.set(member.id, current);
+  });
+
+  return users.map((user) => ({
+    ...user,
+    assignments: (assignments.get(user.uid) || []).sort((left, right) => left.clientName.localeCompare(right.clientName, "it")),
+  }));
+}
+
 async function getClientDetails(clientId) {
   const safeClientId = validateId(clientId, "clientId");
   const cached = clientDetailsCache.get(safeClientId);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
 
   const clientRef = getFirestore().collection("clients").doc(safeClientId);
-  const [clientSnapshot, devicesSnapshot] = await Promise.all([
+  const [clientSnapshot, devicesSnapshot, members] = await Promise.all([
     clientRef.get(),
     clientRef.collection("devices").get(),
+    listClientMembers(safeClientId),
   ]);
 
   if (!clientSnapshot.exists) return null;
@@ -198,6 +329,8 @@ async function getClientDetails(clientId) {
     phone: data.phone || {},
     ownerId: data.ownerId || null,
     billing: data.billing || {},
+    members,
+    memberCount: members.length,
     createdAt: serializeDeviceData(data.createdAt),
     updatedAt: serializeDeviceData(data.updatedAt),
     devices,
@@ -210,14 +343,27 @@ async function getClientDetails(clientId) {
 async function updateClient(clientId, data) {
   const safeClientId = validateId(clientId, "clientId");
   const clientRef = getFirestore().collection("clients").doc(safeClientId);
-  await clientRef.update({
+  const update = {
     name: data.name,
     VatNumber: data.vatNumber,
     Address: data.address,
     phone: data.phone,
     active: data.active,
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  };
+
+  if (data.billing?.planId) {
+    update["billing.planId"] = data.billing.planId;
+  }
+
+  update["billing.maxStorageBytes"] = data.billing?.maxStorageBytes
+    ? Number(data.billing.maxStorageBytes)
+    : FieldValue.delete();
+  update["billing.maxUploadBytesPerFile"] = data.billing?.maxUploadBytesPerFile
+    ? Number(data.billing.maxUploadBytesPerFile)
+    : FieldValue.delete();
+
+  await clientRef.update(update);
   clientDetailsCache.delete(safeClientId);
   clientsCache = null;
 }
@@ -228,5 +374,10 @@ module.exports = {
   listPlans,
   getClientDetails,
   updateClient,
+  listClientMembers,
+  listFirebaseUsers,
+  addClientMember,
+  removeClientMember,
+  listFirebaseUsersWithClients,
   verifyFirebaseIdToken,
 };

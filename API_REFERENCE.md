@@ -70,7 +70,7 @@ Status HTTP: `401`.
 | Lista release | `GET` | `/api/releases` | Si | Debug o diagnostica update | Release APK disponibili |
 | Download release | `GET` | `/api/releases/{id}/download` | Si | Quando `/api/updates/check` ritorna `update: true` | File APK |
 | Check aggiornamenti | `GET` | `/api/updates/check` | Si | All'avvio, periodicamente, o su comando manuale | Stato update per launcher, agent e app |
-| Heartbeat device | `POST` | `/api/devices/runtime-status` | Firebase ID token | Invio periodico dello stato | Stato accettato, duplicato o obsoleto |
+| Heartbeat device | `POST` | `/api/devices/runtime-status` | Firebase ID token o Device API key | Invio periodico dello stato | Stato accettato, duplicato o obsoleto |
 | Stato device | `GET` | `/api/devices/{deviceUid}/runtime-status` | API token | Dashboard o diagnostica | Ultimo stato MySQL |
 | Stato device per cliente | `GET` | `/api/clients/{clientUid}/devices/runtime-status` | API token | Dashboard cliente | Stati e riepilogo devices |
 
@@ -89,9 +89,10 @@ Per le `POST` JSON aggiungere:
 Content-Type: application/json
 ```
 
-Eccezione heartbeat: `POST /api/devices/runtime-status` deve inviare
-`Authorization: Bearer <FIREBASE_ID_TOKEN>` ottenuto dal device. Non deve
-usare `API_TOKEN` incorporato nell'applicazione Android.
+Eccezione heartbeat: `POST /api/devices/runtime-status` può inviare
+`Authorization: Bearer <FIREBASE_ID_TOKEN>` ottenuto dal device oppure
+`X-Device-API-Key: <DEVICE_API_KEY>`. Non deve usare `API_TOKEN` incorporato
+nell'applicazione Android.
 
 ## GET /health
 
@@ -518,11 +519,19 @@ BASE_URL="https://darkslategrey-worm-650755.hostingersite.com" API_TOKEN="<API_T
 ## Runtime status device
 
 Lo stato runtime e l'heartbeat vengono salvati in MySQL, non in Firestore.
-L'endpoint del device richiede un Firebase ID token:
+L'endpoint del device supporta il Firebase ID token oppure una chiave API
+dedicata al device:
 
 ```txt
 POST /api/devices/runtime-status
 Authorization: Bearer <FIREBASE_ID_TOKEN>
+```
+
+Alternativa senza verifica Firebase a ogni richiesta:
+
+```txt
+POST /api/devices/runtime-status
+X-Device-API-Key: <DEVICE_API_KEY>
 ```
 
 Payload minimo:
@@ -550,9 +559,9 @@ Authorization: Bearer <API_TOKEN>
 ```
 
 Il registro `devices` MySQL deve contenere il device prima dell'invio del
-primo heartbeat. Il server verifica il token Firebase e ricava il `clientUid`
-dal registro locale; il `clientUid` inviato dal device non è considerato
-autorevole.
+primo heartbeat. La chiave API è associata a un singolo device e cliente; il
+`clientUid` inviato nel body viene verificato contro il registro locale e non
+può cambiare l'associazione.
 
 ## Inizializzazione del registro
 

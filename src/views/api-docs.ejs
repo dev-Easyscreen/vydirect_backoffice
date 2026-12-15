@@ -73,7 +73,7 @@
 
     <article class="api-card">
       <div class="api-card-title"><span class="method post">POST</span><code>/api/devices/runtime-status</code></div>
-      <p>Endpoint usato da AgentService. Richiede il Firebase ID token del device, verifica il registro MySQL e aggiorna una sola riga MySQL. Non usa il token API del backoffice.</p>
+      <p>Endpoint usato da AgentService. Accetta il Firebase ID token oppure una chiave API dedicata al device. In entrambi i casi verifica il registro MySQL e aggiorna una sola riga MySQL.</p>
       <pre><code>{
   "deviceUid": "device_456",
   "clientUid": "client_123",
@@ -88,6 +88,12 @@
 }</code></pre>
     </article>
 
+    <article class="api-card">
+      <div class="api-card-title"><span class="method post">POST</span><code>/api/devices/runtime-status</code></div>
+      <p>Con chiave API dedicata, usare l'header <code>X-Device-API-Key</code>. La chiave viene generata dalla scheda cliente e salvata nel database solo come hash.</p>
+      <pre><code>X-Device-API-Key: vyd_hb_&lt;chiave-generata&gt;</code></pre>
+    </article>
+
     <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/devices/:deviceId/runtime-status</code></div><p>Richiede il token API usato dalla web app e restituisce l’ultimo stato del device.</p></article>
     <article class="api-card"><div class="api-card-title"><span class="method get">GET</span><code>/api/clients/:clientId/devices/runtime-status</code></div><p>Restituisce tutti gli stati del cliente e il riepilogo online/offline/sleeping con una sola query MySQL.</p></article>
   </div>
@@ -95,7 +101,7 @@
   <div class="api-section">
     <span class="eyebrow">Collegamento device</span>
     <h2>Autorizzazione heartbeat</h2>
-    <p>Prima del primo heartbeat il device deve essere registrato in MySQL nella tabella <code>devices</code>, collegato a una riga <code>clients</code>. Il token Firebase deve avere come UID il valore del device oppure il valore memorizzato in <code>firebase_uid</code>.</p>
+    <p>Prima del primo heartbeat il device deve essere registrato in MySQL nella tabella <code>devices</code>, collegato a una riga <code>clients</code>. Se si usa Firebase, il token deve avere come UID il valore del device oppure il valore memorizzato in <code>firebase_uid</code>; con una chiave API l'associazione è quella della chiave stessa.</p>
     <p>Il server usa <code>clientUid</code> e <code>deviceUid</code> per cercare il record locale; il client non puo cambiare la propria associazione inviando un valore diverso.</p>
   </div>
 
