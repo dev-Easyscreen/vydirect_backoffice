@@ -1,6 +1,6 @@
 {
   "name": "easyscreen_backoffice",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "src/server.js",
   "engines": {
     "node": ">=22.13.0"
