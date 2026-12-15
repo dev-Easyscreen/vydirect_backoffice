@@ -430,6 +430,258 @@ p {
   padding: clamp(22px, 4vw, 48px);
 }
 
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+
+.topbar-context,
+.topbar-actions,
+.account-toggle,
+.account-panel-head,
+.notification-panel,
+.dropdown-heading,
+.account-role {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-context {
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar-label {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 760;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.topbar-version {
+  border-left: 1px solid var(--line-strong);
+  padding-left: 12px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.topbar-version strong {
+  color: var(--text);
+  font-weight: 760;
+}
+
+.topbar-actions {
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.topbar-menu {
+  position: relative;
+}
+
+.icon-button,
+.account-toggle {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+}
+
+.icon-button:hover,
+.account-toggle:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-soft);
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--panel);
+  border-radius: 999px;
+  background: var(--danger);
+}
+
+.account-toggle {
+  gap: 9px;
+  min-height: 42px;
+  border-radius: 999px;
+  padding: 3px 10px 3px 4px;
+  text-align: left;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 999px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.avatar.large {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+}
+
+.account-summary {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.account-summary strong,
+.account-summary small {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-summary strong {
+  font-size: 13px;
+}
+
+.account-summary small {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.menu-chevron {
+  color: var(--faint);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.dropdown-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 230px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+
+.dropdown-panel[hidden] {
+  display: none;
+}
+
+.dropdown-panel a {
+  border-radius: 7px;
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.dropdown-panel a:hover {
+  background: var(--panel-soft);
+}
+
+.dropdown-heading {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dropdown-heading span,
+.account-panel-head span,
+.account-role span {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.dropdown-empty {
+  margin: 4px 10px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.account-panel {
+  min-width: 270px;
+}
+
+.account-panel-head {
+  gap: 10px;
+  padding: 6px 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-panel-head div {
+  display: grid;
+  min-width: 0;
+}
+
+.account-panel-head strong,
+.account-panel-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-role {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 8px 5px;
+}
+
+.account-role strong {
+  font-size: 12px;
+}
+
+.dropdown-logout {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  color: var(--danger) !important;
+}
+
+.build-version {
+  position: fixed;
+  z-index: 10;
+  right: 12px;
+  bottom: 10px;
+  color: var(--faint);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+
 .page-hero {
   display: flex;
   align-items: flex-end;
@@ -978,6 +1230,16 @@ p {
     flex-direction: column;
   }
 
+  .app-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
   .filter-bar {
     grid-template-columns: 1fr;
   }
@@ -1019,6 +1281,24 @@ p {
 
   .ticket-status-form .button {
     width: 100%;
+  }
+
+  .topbar-context {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .account-summary {
+    display: none;
+  }
+
+  .account-toggle {
+    padding-right: 7px;
+  }
+
+  .notification-panel,
+  .account-panel {
+    right: 0;
   }
 }
 

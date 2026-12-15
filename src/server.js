@@ -3,8 +3,10 @@ const express = require("express");
 const path = require("path");
 const session = require("express-session");
 const env = require("./config/env");
+const packageInfo = require("../package.json");
 
 const app = express();
+app.locals.appVersion = process.env.APP_VERSION || packageInfo.version;
 
 const bootState = {
   ready: false,

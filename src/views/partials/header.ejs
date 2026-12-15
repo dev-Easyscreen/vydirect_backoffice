@@ -4,6 +4,15 @@
   const activePage = typeof active !== "undefined" ? active : "";
   const currentUser = typeof user !== "undefined" ? user : null;
   const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+  const appVersionLabel = typeof appVersion !== "undefined" ? appVersion : "1.0.0";
+  const accountName = currentUser?.fullName || currentUser?.email || "Account";
+  const accountInitials = accountName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "A";
+  const accountRole = currentUser?.role === "admin" ? "Amministratore" : "Tecnico";
 
   const navItems = [
     { key: "dashboard", label: "Dashboard", href: "/dashboard" },
@@ -49,17 +58,45 @@
         <% }) %>
       </nav>
 
-      <div class="sidebar-footer">
-        <% if (currentUser) { %>
-          <span class="eyebrow">Sessione</span>
-          <strong><%= currentUser.fullName || currentUser.email %></strong>
-          <small><%= currentUser.role === "admin" ? "Amministratore" : "Tecnico" %></small>
-          <a class="text-link" href="/users/<%= currentUser.id %>/edit">Profilo</a>
-          <a class="text-link" href="/logout">Logout</a>
-        <% } else { %>
-          <a class="text-link" href="/login">Vai al login</a>
-        <% } %>
-      </div>
     </aside>
 
     <main class="main-panel">
+      <header class="app-topbar">
+        <div class="topbar-context">
+          <span class="topbar-label">EasyScreen Backoffice</span>
+          <span class="topbar-version">Versione <strong>v<%= appVersionLabel %></strong></span>
+        </div>
+
+        <div class="topbar-actions">
+          <% if (currentUser) { %>
+            <div class="topbar-menu notification-menu">
+              <button class="icon-button notification-toggle" type="button" aria-label="Apri notifiche" aria-expanded="false" data-menu-toggle="notifications-menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8.5 12h5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" /></svg>
+                <span class="notification-dot" aria-hidden="true"></span>
+              </button>
+              <div id="notifications-menu" class="dropdown-panel notification-panel" hidden>
+                <div class="dropdown-heading"><strong>Notifiche</strong><span>Navigazione rapida</span></div>
+                <p class="dropdown-empty">Nessuna nuova notifica.</p>
+                <a href="/logs">Apri logs</a>
+                <a href="/tickets">Apri tickets</a>
+              </div>
+            </div>
+
+            <div class="topbar-menu account-menu">
+              <button class="account-toggle" type="button" aria-label="Apri menu account" aria-expanded="false" data-menu-toggle="account-menu-panel">
+                <span class="avatar"><%= accountInitials %></span>
+                <span class="account-summary"><strong><%= accountName %></strong><small><%= accountRole %></small></span>
+                <span class="menu-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div id="account-menu-panel" class="dropdown-panel account-panel" hidden>
+                <div class="account-panel-head"><span class="avatar large"><%= accountInitials %></span><div><strong><%= accountName %></strong><span><%= currentUser.email %></span></div></div>
+                <div class="account-role"><span>Ruolo</span><strong><%= accountRole %></strong></div>
+                <a href="/users/<%= currentUser.id %>/edit">Impostazioni profilo</a>
+                <a class="dropdown-logout" href="/logout">Esci dall'account</a>
+              </div>
+            </div>
+          <% } else { %>
+            <a class="text-link" href="/login">Vai al login</a>
+          <% } %>
+        </div>
+      </header>

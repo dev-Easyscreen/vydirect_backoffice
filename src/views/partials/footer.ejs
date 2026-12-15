@@ -1,5 +1,36 @@
 <%# Footer condiviso delle viste EJS. %>
     </main>
   </div>
+  <div class="build-version" aria-label="Versione applicazione">v<%= typeof appVersion !== "undefined" ? appVersion : "1.0.0" %></div>
+  <script>
+    (() => {
+      const toggles = document.querySelectorAll("[data-menu-toggle]");
+      const closeMenus = () => {
+        toggles.forEach((toggle) => {
+          const menu = document.getElementById(toggle.dataset.menuToggle);
+          if (!menu) return;
+          menu.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+        });
+      };
+
+      toggles.forEach((toggle) => {
+        toggle.addEventListener("click", (event) => {
+          event.stopPropagation();
+          const menu = document.getElementById(toggle.dataset.menuToggle);
+          if (!menu) return;
+          const isOpen = !menu.hidden;
+          closeMenus();
+          menu.hidden = isOpen;
+          toggle.setAttribute("aria-expanded", String(!isOpen));
+        });
+      });
+
+      document.addEventListener("click", closeMenus);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenus();
+      });
+    })();
+  </script>
 </body>
 </html>
